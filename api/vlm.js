@@ -43,19 +43,27 @@ module.exports = async (req, res) => {
       model = d.model || model;
       text = (d.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
     } else { // free: Gemini API free tier (key from aistudio.google.com/apikey)
-      model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
-        method: 'POST',
-        headers: { 'x-goog-api-key': gkey, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ inline_data: { mime_type: 'image/jpeg', data: img } }, { text: PROMPT }] }],
-          generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 2000 },
-        }),
-      });
-      if (!r.ok) return res.status(502).json({ error: 'upstream ' + r.status });
-      const d = await r.json();
-      text = (((d.candidates || [])[0] || {}).content || {}).parts
-        ? d.candidates[0].content.parts.map((x) => x.text || '').join('') : '';
+      const list = process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash'];
+      let last = 0;
+      for (const m of list) { // try the next model if one is retired or unavailable (404)
+        const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', {
+          method: 'POST',
+          headers: { 'x-goog-api-key': gkey, 'content-type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ inline_data: { mime_type: 'image/jpeg', data: img } }, { text: PROMPT }] }],
+            generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 2000 },
+          }),
+        });
+        last = r.status;
+        if (r.status === 404) continue;
+        if (!r.ok) return res.status(502).json({ error: 'upstream ' + r.status });
+        const d = await r.json();
+        const parts = (((d.candidates || [])[0] || {}).content || {}).parts || [];
+        text = parts.map((x) => x.text || '').join('');
+        model = m;
+        break;
+      }
+      if (!model) return res.status(502).json({ error: 'upstream ' + last + ' (no available model; set GEMINI_MODEL)' });
     }
     const a = text.indexOf('{'), b = text.lastIndexOf('}');
     const result = JSON.parse(text.slice(a, b + 1));
