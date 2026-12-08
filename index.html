@@ -75,7 +75,7 @@ button.on{background:var(--ac);color:#04121c;border-color:var(--ac)}
  <div id="disc" class="pn">Simulated demonstration · auto-play AI outputs are scripted</div>
  <div id="tele" class="pn mono"><i>Time</i><b id="tk"></b><i>Altitude</i><b id="ta"></b><i>Speed</i><b id="ts"></b><i>Battery</i><b id="tb"></b><i>Mode</i><b id="tm"></b></div>
  <div id="ai" class="pn"><h4>AI pipeline (simulated)</h4><div id="log"></div></div>
- <div id="lv" class="pn" style="display:none"><h4>Live operation · real VLM analysis</h4><div class="dm">W/A/S/D move · Q/E turn · R/F up/down · ↑/↓ gimbal tilt · Shift boost</div><div class="dm" style="margin-top:3px">Frame the person in Zone B, the deer at the north-west, or the gap in the east fence with the gimbal camera.</div><button id="bA">Analyze current frame (Enter)</button><button id="bR" style="display:none;margin-left:6px">Export recordings</button><img id="lt" alt="" style="display:none;width:100%;border-radius:4px"><div id="lr"></div><div class="dm" style="margin-top:6px;font-size:10.5px">The VLM is a real vision-language model called through this site’s server on the frame it is sent (a 3D render); the model name is shown in each result. If the server is unreachable, a clearly labelled replay of earlier real VLM outputs is used instead. The YOLO detector and real SMS or email are not run in this web demo.</div></div>
+ <div id="lv" class="pn" style="display:none"><h4>Live operation · real VLM analysis</h4><div class="dm">W/A/S/D move · Q/E turn · R/F up/down · ↑/↓ gimbal tilt · Shift boost</div><div class="dm" style="margin-top:3px">Frame an area of the property. Each analysis includes the site map and recent observation history.</div><button id="bA">Analyze current frame (Enter)</button><button id="bR" style="display:none;margin-left:6px">Export recordings</button><img id="lt" alt="" style="display:none;width:100%;border-radius:4px"><div id="lr"></div><div id="contextStatus" class="dm" style="margin-top:8px;padding:7px;border:1px solid var(--ln);border-radius:4px">Context memory: loading…</div><div id="memoryLog" style="margin-top:5px"></div><button id="clearMemory" type="button" style="margin-top:5px">Clear local context memory</button><div class="dm" style="margin-top:6px;font-size:10.5px">The VLM is a real vision-language model called through this site’s server. Each request includes the simulated site map, camera pose and recent browser-stored observations. If the server is unreachable, a clearly labelled replay of earlier real VLM outputs is used instead. The YOLO detector and real SMS or email are not run in this web demo.</div></div>
 <div id="pipw"><div class="l mono">Gimbal camera · simulated feed</div><div class="r mono">● REC</div><div id="bb"><span></span></div></div>
  <div id="cap" class="pn"></div>
  <div id="ctl"><div id="row"><button id="bP">‹ Prev</button><button id="bPl">Pause</button><button id="bN">Next ›</button><button id="bC">Camera: cinematic</button><button id="bX">YOLO vs VLM</button><button id="bL">Live operation</button><span id="chips" style="display:flex;gap:4px"></span></div><div id="prog"><i></i></div></div>
@@ -86,7 +86,7 @@ button.on{background:var(--ac);color:#04121c;border-color:var(--ac)}
   <p class="ch ok mono"><span>✓ Console</span><span>✓ SMS</span><span>✓ Email</span></p></div>
 </div>
 <div id="intro" class="ov on" style="position:fixed"><div class="bx pn"><h1>AEROGUARD</h1>
- <p>An AI-assisted security drone patrols a warehouse perimeter at night, tells people from animals, checks configured access rules, spots fence damage, alerts a human operator and returns to its charging dock.</p>
+ <p>An AI-assisted security drone patrols a warehouse perimeter at night, describes visible people and animals, compares observations with configured zones and history, flags possible fence changes for human review and returns to its charging dock.</p>
  <p class="wn">University competition prototype. Everything here is simulated. In the auto-play scenes, detections, language-model text and notifications are scripted illustrations. In “Live operation” only the VLM analysis is a real model call (the model name is shown on each result); the drone and camera frames are a simulation, not results from tested hardware. The drone never carries weapons, confronts or pursues anyone.</p>
  <button id="go">Begin simulation</button></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="scn" viewBox="0 0 324 255"><rect width="324" height="255" fill="#c4c9cd"/><rect width="324" height="62" fill="#6f7f9a"/><rect x="115" y="8" width="96" height="54" fill="#34435a"/><rect y="58" width="324" height="7" fill="#e3e6e8"/><g stroke="#fff" stroke-width="4" stroke-dasharray="16 14"><line x1="25" y1="90" x2="25" y2="255"/><line x1="300" y1="90" x2="300" y2="255"/></g><ellipse cx="130" cy="184" rx="22" ry="6" fill="#9aa2ab"/><rect x="117" y="150" width="10" height="32" rx="3" fill="#222c3a"/><rect x="134" y="150" width="10" height="34" rx="3" fill="#222c3a"/><rect x="108" y="112" width="44" height="42" rx="12" fill="#2f4a6e"/><circle cx="130" cy="100" r="12" fill="#d2a07a"/><ellipse cx="216" cy="200" rx="20" ry="5" fill="#9aa2ab"/><rect x="200" y="162" width="32" height="38" rx="9" fill="#4a4f48"/><rect x="206" y="180" width="20" height="12" rx="3" fill="#8d9a7d"/><path d="M209 162v-6h14v6" fill="none" stroke="#3a3e38" stroke-width="4"/></symbol></defs></svg>
@@ -107,7 +107,7 @@ button.on{background:var(--ac);color:#04121c;border-color:var(--ac)}
 <div class="sim"><b class="ac">In this simulation:</b> log lines tagged <span class="wn mono">DET</span> come from the detector (what and where, with a confidence score). Lines tagged <span class="ac mono">VLM</span> come from the scene description. The <span class="wn mono">RULE</span> engine then combines both with zone, time and credential rules, for example in Scene 4: person 0.96 → “one adult in the loading yard, no visible badge” → unauthorized in Zone B.</div>
 <button id="xc">Continue simulation</button></div></div>
 <div id="end" class="ov"><div class="bx pn"><h2>Patrol complete</h2>
- <div class="cols"><div><b class="ok">Shown in simulation</b><ul><li>Route patrol and docking sequence</li><li>Human vs animal classification flow</li><li>Rule check by zone, time and visible credential</li><li>Fence anomaly flagging and operator alert</li></ul></div>
+ <div class="cols"><div><b class="ok">Shown in simulation</b><ul><li>Route patrol and docking sequence</li><li>Human vs animal classification flow</li><li>Context comparison by zone, time and observation history</li><li>Fence anomaly flagging and operator alert</li></ul></div>
  <div><b class="wn">Not yet validated on hardware</b><ul><li>Real detection accuracy and VLM latency</li><li>Night-time camera performance</li><li>Precision landing and charging reliability</li><li>Regulatory and privacy approvals</li></ul></div></div>
  <button id="rp">Replay</button></div></div>
 
@@ -117,9 +117,9 @@ const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const T=104,bounds=[0,12,26,40,60,76,86];
 const scenes=[
 ['Dock wake-up and pre-flight','Pre-flight at the autonomous charging dock: battery, GNSS, motors and camera gimbal pass self-test. The patrol route and access rules load from the property configuration, then the drone takes off.'],
-['Perimeter patrol','The drone flies the predefined route at 14 m, comparing each camera frame with the stored map of the site. So far nothing differs from the baseline.'],
+['Perimeter patrol','The drone follows a predefined simulated route. Observations can be compared with the configured site map and recent event history.'],
 ['Animal detected','A moving object appears at the north-west fence. The detector proposes an animal and the vision-language model (VLM) describes the scene. Animals are only logged: no alert, no operator interruption.'],
-['Person in a restricted zone','A person is detected in Zone B after 22:00. The rule engine checks zone, schedule and any visible credential, with no face identification. No match, so an alert is queued. The drone holds a safe standoff and never pursues.'],
+['Person observed in Zone B','A person is visible in the simulated Zone B during its configured observation schedule. The system records the observation and context for a human operator; it does not identify the person or decide access status.'],
 ['Fence damage inspection','Continuing the route, the model flags a deformed section of chain-link on the east fence and compares it with the baseline map. Evidence photos and position are stored for the operator.'],
 ['Notification to the operator','An incident package is compiled and sent. The AI only reports what it saw; a human decides what happens next.'],
 ['Return and charging','Battery reaches the return threshold. The drone flies back, aligns with the dock marker, lands and starts charging. The patrol log is saved.']];
@@ -127,7 +127,7 @@ const EV=[
 [.5,'SYS','Boot, loading property config v1.3','dm'],[3,'CHK','Battery 100% · GNSS lock · IMU ok','ok'],[6,'CHK','Gimbal and camera self-test passed','ok'],[9,'NAV','Takeoff, climbing to 14 m','ac'],
 [13,'NAV','Route: perimeter loop A, 6 waypoints','ac'],[17,'CV','Frame scan 6 fps: no persons, no anomalies','dm'],[22,'CV','Static objects match map baseline','dm'],
 [28,'CV','Moving object near NW fence','dm'],[30,'DET','Four-legged animal · conf 0.93','wn'],[32,'VLM','“A deer standing on grass near the fence; no person visible.”','ac'],[34,'RULE','Class = animal → log only, no alert','wn'],[37,'LOG','Event #014 saved · severity none','ok'],
-[46,'CV','Motion in warehouse east yard','dm'],[50,'DET','Person · conf 0.96','wn'],[52,'VLM','“One adult walking in the loading yard, no visible badge or vest.”','ac'],[54,'RULE','Zone B restricted 22:00–05:00 · now 22:47','wn'],[56,'RULE','No credential match (no face ID used) → unauthorized','bd'],[58,'ACT','Alert queued · holding 9 m standoff, no pursuit','bd'],
+[46,'CV','Motion in warehouse east yard','dm'],[50,'DET','Person · conf 0.96','wn'],[52,'VLM','“One adult walking in the loading yard, no visible badge or vest.”','ac'],[54,'RULE','Zone B restricted 22:00–05:00 · now 22:47','wn'],[56,'RULE','Zone and schedule context recorded → operator review only','wn'],[58,'ACT','Alert queued · holding 9 m standoff, no pursuit','bd'],
 [64,'NAV','Inspection waypoint 5, east fence','ac'],[66,'DET','Anomaly: fence panel deformed · conf 0.88','wn'],[69,'VLM','“Chain-link bent outward, roughly 3 m opening at ground level.”','ac'],[72,'RULE','Baseline diff: +3.1 m gap → suspected breach','bd'],[75,'ACT','Evidence photo and position stored','ok'],
 [77,'NOTIF','Compiling incident package','ac'],[80,'NOTIF','Sent: console, SMS, email','ok'],[84,'LOG','Operator acknowledged (simulated)','ok'],
 [88,'NAV','Battery 38%, return-to-dock','ac'],[93,'NAV','Dock marker detected, aligning','ac'],[98,'NAV','Descending, landing at dock','ac'],[101.5,'CHG','Docked · charging started','ok']];
@@ -366,44 +366,164 @@ function showVlmBox(){const b=$('bb');if(live&&vb&&performance.now()<vb.until){c
 function out(rows){const e=$('lr');e.textContent='';rows.forEach(([c,tx2])=>{const d=document.createElement('div');d.className=c;d.style.margin='3px 0';d.textContent=tx2;e.appendChild(d)})}
 function groundPt(box,pc){let cx=.5,cy=.5;if(Array.isArray(box)&&box.length==4&&box.every(Number.isFinite)){cx=(box[0]+box[2])/2;cy=box[3]}
  const v=new THREE.Vector3(cx*2-1,1-cy*2,.5).unproject(pc),o=new THREE.Vector3().setFromMatrixPosition(pc.matrixWorld),d=v.sub(o).normalize();if(d.y>=-1e-3)return null;return o.addScaledVector(d,-o.y/d.y)}
+
+/* ---------- AEROGUARD context manager ---------- */
+const CONTEXT_KEY='aeroguard_context_memory_v1';
+const SITE_MAP={
+ name:'AEROGUARD simulated warehouse site',
+ coordinate_system:'Three.js world coordinates; metres; x east-west, z north-south',
+ bounds:{minX:-45,maxX:45,minZ:-32,maxZ:45},
+ landmarks:[
+  {name:'Warehouse',type:'building',bounds:{minX:-17,maxX:17,minZ:-15,maxZ:-1}},
+  {name:'Zone B',type:'configured observation zone',bounds:{minX:17,maxX:31,minZ:8,maxZ:20},schedule:'22:00-05:00'},
+  {name:'Charging dock',type:'drone dock',center:{x:-32,z:18}},
+  {name:'North fence',type:'perimeter fence',axis:'x',coordinateZ:-32},
+  {name:'South fence',type:'perimeter fence',axis:'x',coordinateZ:32},
+  {name:'West fence',type:'perimeter fence',axis:'z',coordinateX:-32},
+  {name:'East fence',type:'perimeter fence',axis:'z',coordinateX:45}
+ ],
+ note:'This is the simulated scene map, not a surveyed real property map.'
+};
+function loadContextEvents(){
+ try{const v=JSON.parse(localStorage.getItem(CONTEXT_KEY)||'[]');return Array.isArray(v)?v.slice(-40):[]}catch(_){return []}
+}
+let contextEvents=loadContextEvents();
+function currentSiteContext(pc){
+ const dir=new THREE.Vector3();pc.getWorldDirection(dir);
+ const zone=(L.p.x>=17&&L.p.x<=31&&L.p.z>=8&&L.p.z<=20)?'Zone B':null;
+ const simSeconds=Math.floor(40+t);
+ const clock=`22:${String(Math.floor((46*60+simSeconds)/60)%60).padStart(2,'0')}:${String(simSeconds%60).padStart(2,'0')}`;
+ return {
+  site_map:SITE_MAP,
+  current_observation:{
+   timestamp:new Date().toISOString(),
+   simulation_clock:clock,
+   drone_position:{x:+L.p.x.toFixed(1),y:+L.p.y.toFixed(1),z:+L.p.z.toFixed(1)},
+   drone_zone:zone,
+   camera_position:{x:+pc.position.x.toFixed(1),y:+pc.position.y.toFixed(1),z:+pc.position.z.toFixed(1)},
+   camera_direction:{x:+dir.x.toFixed(3),y:+dir.y.toFixed(3),z:+dir.z.toFixed(3)},
+   camera_fov_degrees:pc.fov,
+   frame_size:'768x432',
+   location_warning:'Camera pose is known, but a subject location is not established unless independently localized. Do not assign a subject to a zone from camera pose alone.'
+  },
+  recent_observations:contextEvents.slice(-8).map(e=>({
+   timestamp:e.timestamp,
+   summary:e.summary,
+   subjects:e.subjects,
+   fence_damage:e.fence_damage,
+   temporal_assessment:e.temporal_assessment
+  }))
+ };
+}
+function saveContextEvent(result,ctx,model){
+ const event={
+  timestamp:new Date().toISOString(),
+  model:model||'Gemini',
+  summary:String(result.summary||''),
+  subjects:Array.isArray(result.subjects)?result.subjects.slice(0,8):[],
+  fence_damage:result.fence_damage||{present:false,detail:'Unknown'},
+  temporal_assessment:result.temporal_assessment||'No reliable comparison available.'
+ };
+ contextEvents.push(event);contextEvents=contextEvents.slice(-40);
+ try{localStorage.setItem(CONTEXT_KEY,JSON.stringify(contextEvents))}catch(e){console.warn('Could not persist AEROGUARD context memory',e)}
+ renderContextMemory();
+ return event;
+}
+function renderContextMemory(){
+ const status=$('contextStatus'),log=$('memoryLog');
+ if(!status||!log)return;
+ status.textContent=`Context memory: ${contextEvents.length} saved observations · property map: ${SITE_MAP.landmarks.length} landmarks/zones · stored in this browser`;
+ log.textContent='';
+ contextEvents.slice(-4).reverse().forEach(e=>{
+  const row=document.createElement('div');row.className='dm';row.style.cssText='padding:4px 0;border-top:1px solid var(--ln)';
+  const strong=document.createElement('b');strong.textContent=new Date(e.timestamp).toLocaleTimeString();
+  const span=document.createElement('span');span.textContent=' · '+(e.summary||'Observation')+' · '+(e.subjects||[]).map(s=>s.type).join(', ');
+  row.append(strong,span);log.appendChild(row);
+ });
+}
+$('clearMemory').onclick=()=>{
+ if(!confirm('Clear AEROGUARD context history stored in this browser?'))return;
+ contextEvents=[];try{localStorage.removeItem(CONTEXT_KEY)}catch(_){}
+ renderContextMemory();out([['dm','Local context memory cleared.']]);
+};
+renderContextMemory();
+
 const API=window.AEROGUARD_API||'/api/vlm';let REC={frames:[]},rec=[],srcLabel='';
+
 fetch('recorded.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.frames))REC=j}).catch(()=>{});
 function tagOf(pc){const g=groundPt(null,pc);if(!g)return'none';let best='none',bd=16;[['deer',deer.position],['person',person.position],['gap',{x:45,z:8}]].forEach(([k,q])=>{const d=Math.hypot(g.x-q.x,g.z-q.z);if(d<bd){bd=d;best=k}});return best}
 function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)})}
-async function getVLM(b,pc){const tag=tagOf(pc);
- try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:await blobB64(b)}),signal:ctl.signal});clearTimeout(to);
-  if(r.status==429){const e=new Error('rate');e.code='rate_limited';throw e}
-  if(!r.ok){const tx3=await r.text().catch(()=>'');throw new Error('HTTP '+r.status+' '+tx3.slice(0,140))}
-  const j=await r.json();if(!j||!j.result)throw new Error('bad response');
-  srcLabel='LIVE · real VLM call · '+(j.model||'Claude');rec.push({tag,model:j.model,time:new Date().toISOString(),result:j.result});$('bR').style.display='inline-block';return j.result}
- catch(e){if(e.code=='rate_limited')throw e;
-  const c=REC.frames.filter(f=>f.tag==tag);
-  if(c.length){const f=c[Math.floor(Math.random()*c.length)];srcLabel='RECORDED REPLAY · real VLM output captured '+String(f.time||'').slice(0,10)+' ('+(f.model||'Claude')+'). The live server was unreachable, so this is not a new analysis of the current frame.';return f.result}
-  const er=new Error('no backend');er.code='no_backend';er.detail=String(e&&e.message||e);throw er}}
-async function analyze(){if(!live||busy)return;
- busy=true;$('bA').disabled=true;out([['dm','Capturing frame and sending it to the VLM…']]);
- const {b,pc}=await new Promise(r=>{shotReq=r});const th=$('lt');if(th.dataset.u)URL.revokeObjectURL(th.dataset.u);th.dataset.u=th.src=URL.createObjectURL(b);th.style.display='block';
- const t0=performance.now();
- try{const J=await getVLM(b,pc),ms=Math.round(performance.now()-t0),subs=Array.isArray(J.subjects)?J.subjects:[];
-  const rows=[['dm',srcLabel],['ac','VLM summary: '+String(J.summary||'')]];
-  subs.forEach(x=>rows.push(['wn','• '+String(x.type)+(x.detail?' · '+x.detail:'')+(typeof x.conf=='number'?' · self-estimated '+x.conf.toFixed(2):'')]));
-  if(!subs.length)rows.push(['dm','• No subjects detected']);
+async function getVLM(b,pc){
+ const tag=tagOf(pc),context=currentSiteContext(pc);
+ const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),90000);
+ try{
+  const image=await blobB64(b);
+  const r=await fetch(API,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({image,context}),
+   signal:ctl.signal
+  });
+  if(r.status===429){const e=new Error('rate');e.code='rate_limited';throw e}
+  const payload=await r.json().catch(()=>null);
+  if(!r.ok)throw new Error('HTTP '+r.status+' '+String(payload?.details||payload?.error||'').slice(0,180));
+  if(!payload||!payload.result)throw new Error('Invalid VLM response: result is missing');
+  srcLabel='LIVE · real VLM call · '+(payload.model||'Gemini');
+  rec.push({tag,model:payload.model,time:new Date().toISOString(),context,result:payload.result});
+  $('bR').style.display='inline-block';
+  return {result:payload.result,model:payload.model||'Gemini',context};
+ }catch(e){
+  if(e.code==='rate_limited')throw e;
+  const c=REC.frames.filter(f=>f.tag===tag);
+  if(c.length){
+   const f=c[c.length-1];
+   srcLabel='RECORDED REPLAY · not a new analysis of this frame.';
+   return {result:f.result,model:f.model||'recorded',context,replay:true};
+  }
+  const er=new Error(e?.name==='AbortError'?'VLM request timed out after 90 seconds':String(e?.message||e));
+  er.code='no_backend';er.detail=er.message;throw er;
+ }finally{clearTimeout(to)}
+}
+async function analyze(){
+ if(!live||busy)return;
+ busy=true;$('bA').disabled=true;out([['dm','Capturing frame and sending image + site context + recent history to Gemini…']]);
+ try{
+  const {b,pc}=await new Promise((resolve,reject)=>{
+   shotReq=resolve;
+   setTimeout(()=>{if(shotReq===resolve){shotReq=null;reject(new Error('Camera frame capture timed out'))}},5000);
+  });
+  const th=$('lt');if(th.dataset.u)URL.revokeObjectURL(th.dataset.u);
+  th.dataset.u=th.src=URL.createObjectURL(b);th.style.display='block';
+  const t0=performance.now();
+  const response=await getVLM(b,pc),J=response.result,ms=Math.round(performance.now()-t0);
+  const subs=Array.isArray(J.subjects)?J.subjects:[];
+  const event=saveContextEvent(J,response.context,response.model);
+  const rows=[['dm',srcLabel],['ac','Scene: '+String(J.summary||'No summary returned')]];
+  subs.forEach(x=>rows.push(['wn','• '+String(x.type||'unknown')+' · '+String(x.description||'')+' · confidence '+(Number(x.confidence)||0).toFixed(2)]));
+  if(!subs.length)rows.push(['dm','• No clear subject detected in this frame']);
   const fd=J.fence_damage&&J.fence_damage.present;
-  rows.push(['dm','Credential: '+(J.credential_visible===true?'visible':J.credential_visible===false?'not visible':'unknown')+' · Fence: '+(fd?'possible damage: '+(J.fence_damage.detail||''):'no anomaly')+' · latency '+ms+' ms']);
-  let alert=false;const hum=subs.filter(x=>x.type=='human'),ani=subs.filter(x=>x.type=='animal');
-  if(ani.length)rows.push(['wn','Rule R1: animal → log only, no alert']);
-  hum.forEach(h=>{const g=groundPt(h.box,pc),inB=g&&g.x>=17&&g.x<=31&&g.z>=8&&g.z<=20;
-   if(inB&&J.credential_visible!==true){alert=true;rows.push(['bd','Rule R2: person in Zone B after 22:00, no visible credential → unauthorized'])}
-   else if(inB)rows.push(['ok','Rule R2: person in Zone B, credential visible → allowed']);else rows.push(['wn','Rule R2: person detected outside Zone B (computed from view position) → log and observe'])});
-  if(fd){alert=true;rows.push(['bd','Rule R3: fence damage → suspected breach'])}
-  rows.push(alert?['bd','→ Operator alert queued (no real SMS or email sent). The drone does not pursue']:['ok','→ No alert']);
-  out(rows);const m=hum[0]||subs[0];if(m&&Array.isArray(m.box)&&m.box.length==4&&m.box.every(Number.isFinite))vb={box:m.box,label:'VLM estimate · '+m.type,col:m.type=='human'?'#ff6b6b':'#5be3a0',until:performance.now()+12000};
- }catch(e){const c=e&&e.code;out([['bd',c=='no_backend'?'The live VLM server is unreachable and no recorded results are loaded. Reason: '+e.detail+'. Check README step 1.':c=='rate_limited'?'Too many requests. Wait a moment and try again.':'VLM analysis failed'+(c?' ('+c+')':'')+'. Try again.']])}
- finally{busy=false;$('bA').disabled=false}}
+  rows.push(['dm','Fence observation: '+(fd?'possible visible change — '+(J.fence_damage.detail||''):'no clear damage visible')]);
+  rows.push(['ac','Context comparison: '+String(J.temporal_assessment||'Insufficient history for a reliable comparison.')]);
+  if(Array.isArray(J.visible_zone_clues)&&J.visible_zone_clues.length)
+   rows.push(['dm','Visible site clues: '+J.visible_zone_clues.join('; ')]);
+  if(Array.isArray(J.uncertainties)&&J.uncertainties.length)
+   rows.push(['wn','Uncertainties: '+J.uncertainties.join('; ')]);
+  rows.push(['dm','Map context supplied: '+SITE_MAP.name+' · '+SITE_MAP.landmarks.length+' configured landmarks/zones']);
+  rows.push(['dm','Analysis latency: '+ms+' ms · memory now contains '+contextEvents.length+' observations']);
+  if(subs.some(x=>x.type==='animal'))rows.push(['wn','R1: animal observation recorded; no alert']);
+  if(subs.some(x=>x.type==='person'))rows.push(['wn','Person observation recorded for operator review; identity and access status are not inferred']);
+  if(fd)rows.push(['wn','Fence observation: operator review recommended; not a verified breach']);
+  rows.push(['ok','→ Observation saved to local context memory']);
+  out(rows);
+  vb=null;
+ }catch(e){
+  const c=e&&e.code;
+  out([['bd',c==='no_backend'?'Live VLM request failed: '+e.detail:c==='rate_limited'?'Too many requests. Wait a moment and try again.':'Analysis failed: '+String(e?.message||e)]]);
+ }finally{busy=false;$('bA').disabled=false}
+}
 function toggleLive(){if(!started)return;live=!live;document.activeElement&&document.activeElement.blur();$('bL').classList.toggle('on',live);$('ai').style.display=live?'none':'';$('lv').style.display=live?'block':'none';
  if(live){liveWas=playing;play(false);L.p.copy(dpos);L.v.set(0,0,0);L.yaw=yaw;L.pitch=-.35;L.bat=100-.62*Math.min(t,101.5);vb=null;$('end').classList.remove('on');
-  $('cap').textContent='Live manual operation: fly the drone, frame a subject with the gimbal camera, then press Enter or the button to send the current frame to the real VLM.';$('disc').textContent='Live mode · VLM is a real model call, drone and video are simulated';snap=true}
+  $('cap').textContent='Live manual operation: frame an area, then analyze it. AEROGUARD sends the image, site map, camera pose and recent observation history to the VLM.';$('disc').textContent='Live mode · VLM is a real model call, drone and video are simulated';snap=true}
  else{setScene(idx);$('disc').textContent=discTxt;vb=null;play(liveWas)}}
 $('bR').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({frames:rec},null,1)],{type:'application/json'}));a.download='recorded.json';a.click()};$('bL').onclick=toggleLive;$('bA').onclick=()=>{$('bA').blur();analyze()};
 addEventListener('keydown',e=>{if(!live)return;keys[e.code]=true;if(e.code=='Enter'){e.preventDefault();analyze()}if(e.code.startsWith('Arrow')||e.code=='Space')e.preventDefault()});
