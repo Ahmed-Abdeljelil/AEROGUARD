@@ -1,57 +1,60 @@
 
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
-const VERSION = "v5-aeroguard";
+const MAX_CONTEXT_CHARS = 12000;
+const VERSION = "v6-context-aware";
 
-const DEFAULT_MODEL = "gemini-2.5-flash";
+const DEFAULT_MODEL = "gemini-3.1-flash-lite";
 const FALLBACK_MODELS = [
-  "gemini-2.5-flash-lite",
-  "gemini-3.1-flash-lite"
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite"
 ];
 
-const SYSTEM_PROMPT = `
-You are the visual analysis component of AEROGUARD,
-a prototype drone-based property observation system.
+const BASE_PROMPT = `
+You are AEROGUARD's visual context analysis component for a simulated property-monitoring prototype.
 
-Analyze only what is visibly present in the supplied image.
+Analyze the supplied image together with the site map, camera pose, and recent observation history.
 
-Return valid JSON only, using this exact structure:
-
+Return JSON only, using this schema:
 {
-  "summary": "Short description of the visible scene",
+  "summary": "What is visibly present in this frame",
   "subjects": [
     {
-      "type": "person, animal, or vehicle",
-      "description": "Brief visible description",
+      "type": "person, animal, vehicle, or other",
+      "description": "Brief description based only on visible evidence",
       "confidence": 0.0
     }
   ],
-  "credential_visible": null,
   "fence_damage": {
     "present": false,
-    "detail": "Description of visible fence condition"
-  }
+    "detail": "Visible fence condition or uncertainty"
+  },
+  "temporal_assessment": "Careful comparison with recent observations",
+  "visible_zone_clues": ["Only zones or landmarks clearly supported by visible evidence"],
+  "uncertainties": ["Important limitations or unclear details"]
 }
 
 Rules:
-- Do not invent people, animals, vehicles, or objects.
-- If the scene is empty, return an empty subjects array.
-- Do not infer that an unseen subject is present.
-- Do not identify people or infer their identity.
-- Do not use facial recognition.
-- Do not determine whether someone is authorized or unauthorized.
-- Do not infer criminal intent or suspicious intent.
-- Describe only visible evidence.
-- If an object is unclear, say so.
-- Confidence must be a number between 0 and 1.
-- Only include subjects with confidence of at least 0.65.
-- If fence damage is not clearly visible, set present to false.
-- Set credential_visible to null unless a credential is clearly visible.
-- Never claim that an observation is a verified security event.
-- Return JSON only. No Markdown or explanations outside the JSON.
+- Describe only visible evidence. Never invent objects, people, animals, damage, events, or continuity.
+- If no subject is clearly visible, return an empty subjects array.
+- Use subject type "person" for a human; do not use "human".
+- Confidence must be between 0 and 1. Include only confidence >= 0.65.
+- Do not identify people, recognize faces, infer identity, infer intent, or decide whether a person is authorized.
+- Do not infer that a person is an intruder, criminal, or threat.
+- Do not infer a subject's exact world position or assign it to a map zone solely from the drone/camera position.
+- A visible landmark may support a cautious zone clue, but if the image does not clearly establish the zone, return no zone clues and explain uncertainty.
+- Compare against previous observations only when relevant history exists.
+- Distinguish "not seen in this frame" from "has left the area".
+- Do not claim an object is the same object across frames unless the evidence is strong; otherwise say continuity is uncertain.
+- Do not claim fence damage merely because a fence is visible. Set present=true only when visible damage is clear.
+- If there is no prior observation, say this is the first observation in the available history.
+- Do not treat the site map as proof that a location or event is visible in the image.
+- credential_visible must always be null; this prototype does not make credential or access-control decisions.
+- Human review is required. This is an observation aid, not a verified security system.
+- Return valid JSON only, with no Markdown.
 `;
 
 function send(res, status, data) {
-  res.status(status).json(data);
+  return res.status(status).json(data);
 }
 
 function getApiKey() {
@@ -65,16 +68,13 @@ function cleanImage(input) {
 
   let value = input.trim();
   let mimeType = "image/jpeg";
-
-  const dataUrlMatch = value.match(
+  const match = value.match(
     /^data:(image\/(?:jpeg|jpg|png|webp));base64,(.+)$/is
   );
 
-  if (dataUrlMatch) {
-    mimeType = dataUrlMatch[1] === "image/jpg"
-      ? "image/jpeg"
-      : dataUrlMatch[1];
-    value = dataUrlMatch[2];
+  if (match) {
+    mimeType = match[1] === "image/jpg" ? "image/jpeg" : match[1];
+    value = match[2];
   }
 
   value = value.replace(/\s/g, "");
@@ -83,13 +83,44 @@ function cleanImage(input) {
     throw new Error("Invalid Base64 image data.");
   }
 
-  const estimatedBytes = Math.floor(value.length * 0.75);
-
-  if (estimatedBytes > MAX_IMAGE_BYTES) {
+  if (Math.floor(value.length * 0.75) > MAX_IMAGE_BYTES) {
     throw new Error("Image is too large. Please use an image under 3 MB.");
   }
 
   return { data: value, mimeType };
+}
+
+function cleanContext(context) {
+  if (!context || typeof context !== "object" || Array.isArray(context)) {
+    return {
+      site_map: null,
+      current_observation: null,
+      recent_observations: []
+    };
+  }
+
+  const recent = Array.isArray(context.recent_observations)
+    ? context.recent_observations.slice(-8)
+    : [];
+
+  const safe = {
+    site_map: context.site_map || null,
+    current_observation: context.current_observation || null,
+    recent_observations: recent
+  };
+
+  let serialized = JSON.stringify(safe);
+
+  if (serialized.length > MAX_CONTEXT_CHARS) {
+    safe.recent_observations = recent.slice(-3);
+    serialized = JSON.stringify(safe);
+  }
+
+  if (serialized.length > MAX_CONTEXT_CHARS) {
+    throw new Error("Context payload is too large.");
+  }
+
+  return safe;
 }
 
 function extractJson(text) {
@@ -97,9 +128,7 @@ function extractJson(text) {
     throw new Error("The AI returned an empty response.");
   }
 
-  let cleaned = text.trim();
-
-  cleaned = cleaned
+  const cleaned = text.trim()
     .replace(/^```json\s*/i, "")
     .replace(/^```\s*/i, "")
     .replace(/\s*```$/i, "")
@@ -111,7 +140,7 @@ function extractJson(text) {
     const start = cleaned.indexOf("{");
     const end = cleaned.lastIndexOf("}");
 
-    if (start === -1 || end === -1 || end <= start) {
+    if (start < 0 || end <= start) {
       throw new Error("The AI response was not valid JSON.");
     }
 
@@ -119,157 +148,201 @@ function extractJson(text) {
   }
 }
 
+function normalizeType(value) {
+  const type = String(value || "other").toLowerCase();
+
+  if (["person", "human", "people", "pedestrian"].includes(type)) {
+    return "person";
+  }
+
+  if (["animal", "deer", "dog", "cat", "bird"].includes(type)) {
+    return "animal";
+  }
+
+  if (["vehicle", "car", "truck", "motorcycle", "bicycle"].includes(type)) {
+    return "vehicle";
+  }
+
+  return "other";
+}
+
+function shortList(value, max = 5) {
+  return Array.isArray(value)
+    ? value.slice(0, max).map((x) => String(x).slice(0, 240))
+    : [];
+}
+
 function normalizeResult(raw) {
+  if (!raw || typeof raw !== "object") {
+    throw new Error("The AI response did not contain a result object.");
+  }
+
   const subjects = Array.isArray(raw.subjects)
     ? raw.subjects
-        .filter((subject) => subject && typeof subject === "object")
-        .map((subject) => ({
-          type: String(subject.type || "unknown").slice(0, 40),
-          description: String(subject.description || "No description available.")
-            .slice(0, 300),
+        .filter((s) => s && typeof s === "object")
+        .map((s) => ({
+          type: normalizeType(s.type),
+          description: String(
+            s.description || "No clear description available."
+          ).slice(0, 300),
           confidence: Math.max(
             0,
-            Math.min(1, Number(subject.confidence) || 0)
+            Math.min(1, Number(s.confidence) || 0)
           )
         }))
-        .filter((subject) => subject.confidence >= 0.65)
-        .slice(0, 15)
+        .filter((s) => s.confidence >= 0.65)
+        .slice(0, 12)
     : [];
 
-  const fence = raw.fence_damage &&
-    typeof raw.fence_damage === "object"
+  const fence =
+    raw.fence_damage && typeof raw.fence_damage === "object"
       ? raw.fence_damage
       : {};
 
   return {
     summary: String(
-      raw.summary || "No clear description available."
-    ).slice(0, 500),
+      raw.summary || "No clear scene description available."
+    ).slice(0, 600),
 
     subjects,
 
-    credential_visible:
-      raw.credential_visible === true
-        ? true
-        : raw.credential_visible === false
-          ? false
-          : null,
+    credential_visible: null,
 
     fence_damage: {
       present: fence.present === true,
       detail: String(
-        fence.detail || "No clear fence damage was identified."
+        fence.detail || "Fence condition is unclear from this frame."
       ).slice(0, 300)
-    }
+    },
+
+    temporal_assessment: String(
+      raw.temporal_assessment ||
+      "Insufficient information for a reliable comparison."
+    ).slice(0, 600),
+
+    visible_zone_clues: shortList(raw.visible_zone_clues, 6),
+
+    uncertainties: shortList(raw.uncertainties, 6)
   };
 }
 
-async function callGemini(model, apiKey, image) {
+async function callGemini(model, apiKey, image, context) {
   const endpoint =
     `https://generativelanguage.googleapis.com/v1beta/models/` +
     `${encodeURIComponent(model)}:generateContent`;
 
+  const contextText =
+    "AEROGUARD SITE AND HISTORY CONTEXT " +
+    "(treat as reference metadata, not proof of what is visible):\n" +
+    JSON.stringify(context);
+
   const response = await fetch(endpoint, {
     method: "POST",
+
     headers: {
       "Content-Type": "application/json",
       "x-goog-api-key": apiKey
     },
+
     body: JSON.stringify({
-      contents: [
-        {
-          role: "user",
-          parts: [
-            { text: SYSTEM_PROMPT },
-            {
-              inline_data: {
-                mime_type: image.mimeType,
-                data: image.data
-              }
+      contents: [{
+        role: "user",
+
+        parts: [
+          {
+            text: BASE_PROMPT + "\n\n" + contextText
+          },
+
+          {
+            inline_data: {
+              mime_type: image.mimeType,
+              data: image.data
             }
-          ]
-        }
-      ],
+          }
+        ]
+      }],
+
       generationConfig: {
         temperature: 0.1,
         responseMimeType: "application/json",
-        maxOutputTokens: 1000
+        maxOutputTokens: 1400
       }
     })
   });
 
   const responseText = await response.text();
-
   let data;
+
   try {
     data = JSON.parse(responseText);
   } catch (_) {
-    throw new Error(
-      `Gemini returned an unreadable response (HTTP ${response.status}).`
+    const error = new Error(
+      `Gemini returned unreadable data (HTTP ${response.status}).`
     );
-  }
-
-  if (!response.ok) {
-    const message =
-      data?.error?.message || `Gemini HTTP ${response.status}`;
-
-    const error = new Error(message);
     error.status = response.status;
     throw error;
   }
 
-  const generatedText =
-    data?.candidates?.[0]?.content?.parts
-      ?.map((part) => part.text || "")
-      .join("");
+  if (!response.ok) {
+    const error = new Error(
+      data?.error?.message || `Gemini HTTP ${response.status}`
+    );
+    error.status = response.status;
+    throw error;
+  }
 
-  if (!generatedText) {
+  const text = data?.candidates?.[0]?.content?.parts
+    ?.map((part) => part.text || "")
+    .join("");
+
+  if (!text) {
     throw new Error("Gemini did not return image analysis.");
   }
 
-  return extractJson(generatedText);
+  return extractJson(text);
 }
 
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function analyzeWithGemini(apiKey, image) {
-  const configuredModel = process.env.GEMINI_MODEL;
+async function analyzeWithGemini(apiKey, image, context) {
   const models = [
-    configuredModel || DEFAULT_MODEL,
+    process.env.GEMINI_MODEL || DEFAULT_MODEL,
     ...FALLBACK_MODELS
   ];
 
-  const uniqueModels = [...new Set(models)];
   let lastError;
 
-  for (const model of uniqueModels) {
+  for (const model of [...new Set(models)]) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const result = await callGemini(model, apiKey, image);
-        return { result, model };
+        const raw = await callGemini(
+          model,
+          apiKey,
+          image,
+          context
+        );
+
+        return {
+          result: normalizeResult(raw),
+          model
+        };
+
       } catch (error) {
         lastError = error;
-
         const status = error.status;
 
-        // Retry temporary rate-limit and server errors.
         if (
-          (status === 429 || status === 500 ||
-            status === 502 || status === 503 || status === 504) &&
+          [429, 500, 502, 503, 504].includes(status) &&
           attempt === 0
         ) {
-          await wait(1200);
+          await wait(1000);
           continue;
         }
 
-        // Try the next model if this model is unavailable.
         if (
-          status === 400 || status === 404 ||
-          status === 429 || status === 500 ||
-          status === 502 || status === 503 ||
-          status === 504
+          [400, 404, 429, 500, 502, 503, 504].includes(status)
         ) {
           break;
         }
@@ -279,7 +352,9 @@ async function analyzeWithGemini(apiKey, image) {
     }
   }
 
-  throw lastError || new Error("All Gemini models failed.");
+  throw lastError || new Error(
+    "All configured Gemini models failed."
+  );
 }
 
 module.exports = async function handler(req, res) {
@@ -291,12 +366,18 @@ module.exports = async function handler(req, res) {
       provider: "gemini",
       configured: Boolean(getApiKey()),
       model: process.env.GEMINI_MODEL || DEFAULT_MODEL,
+      features: [
+        "image-analysis",
+        "site-map-context",
+        "temporal-observation-memory"
+      ],
       status: "ready"
     });
   }
 
   if (req.method !== "POST") {
     res.setHeader("Allow", "GET, POST");
+
     return send(res, 405, {
       error: "Method not allowed."
     });
@@ -307,13 +388,13 @@ module.exports = async function handler(req, res) {
 
     if (!apiKey) {
       return send(res, 500, {
-        error: "GEMINI_API_KEY is missing from Vercel Environment Variables."
+        error:
+          "GEMINI_API_KEY is missing from Vercel Environment Variables."
       });
     }
 
     let body = req.body;
 
-    // Support environments where the request body arrives as text.
     if (typeof body === "string") {
       try {
         body = JSON.parse(body);
@@ -330,27 +411,42 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const imageInput = body.image || body.imageBase64;
-
-    if (!imageInput) {
+    if (!body.image && !body.imageBase64) {
       return send(res, 400, {
-        error: "Missing image. Send it in the 'image' field."
+        error: "Missing image. Send it in the image field."
       });
     }
 
-    const image = cleanImage(imageInput);
+    const image = cleanImage(
+      body.image || body.imageBase64
+    );
 
-    const analysis = await analyzeWithGemini(apiKey, image);
-    const result = normalizeResult(analysis.result);
+    const context = cleanContext(body.context);
+
+    const analysis = await analyzeWithGemini(
+      apiKey,
+      image,
+      context
+    );
 
     return send(res, 200, {
-      result,
+      result: analysis.result,
+
       provider: "gemini",
       model: analysis.model,
       version: VERSION,
+
+      context_received: {
+        site_map: Boolean(context.site_map),
+        current_observation: Boolean(context.current_observation),
+        previous_observations:
+          context.recent_observations.length
+      },
+
       note:
-        "Visual descriptions are estimates, not validated detections. " +
-        "Human review is required before any action."
+        "Context-aware visual observations are estimates, " +
+        "not validated detections. The browser stores recent " +
+        "observations locally. Human review is required."
     });
 
   } catch (error) {
@@ -360,12 +456,16 @@ module.exports = async function handler(req, res) {
       version: VERSION
     });
 
-    const status = error.status || 500;
+    const status = Number(error?.status);
 
-    return send(res, status >= 400 && status < 600 ? status : 500, {
-      error: "VLM analysis failed.",
-      details: error?.message || "Unknown server error.",
-      version: VERSION
-    });
+    return send(
+      res,
+      status >= 400 && status < 600 ? status : 500,
+      {
+        error: "VLM analysis failed.",
+        details: error?.message || "Unknown server error.",
+        version: VERSION
+      }
+    );
   }
 };
