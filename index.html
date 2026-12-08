@@ -75,7 +75,7 @@ button.on{background:var(--ac);color:#04121c;border-color:var(--ac)}
  <div id="disc" class="pn">Simulated demonstration · auto-play AI outputs are scripted</div>
  <div id="tele" class="pn mono"><i>Time</i><b id="tk"></b><i>Altitude</i><b id="ta"></b><i>Speed</i><b id="ts"></b><i>Battery</i><b id="tb"></b><i>Mode</i><b id="tm"></b></div>
  <div id="ai" class="pn"><h4>AI pipeline (simulated)</h4><div id="log"></div></div>
- <div id="lv" class="pn" style="display:none"><h4>Live operation · real VLM analysis</h4><div class="dm">W/A/S/D move · Q/E turn · R/F up/down · ↑/↓ gimbal tilt · Shift boost</div><div class="dm" style="margin-top:3px">Frame the person in Zone B, the deer at the north-west, or the gap in the east fence with the gimbal camera.</div><button id="bA">Analyze current frame (Enter)</button><button id="bR" style="display:none;margin-left:6px">Export recordings</button><img id="lt" alt="" style="display:none;width:100%;border-radius:4px"><div id="lr"></div><div class="dm" style="margin-top:6px;font-size:10.5px">The VLM is Claude, called through this site’s server on the frame it is sent (a 3D render). If the server is unreachable, a clearly labelled replay of earlier real VLM outputs is used instead. The YOLO detector and real SMS or email are not run in this web demo.</div></div>
+ <div id="lv" class="pn" style="display:none"><h4>Live operation · real VLM analysis</h4><div class="dm">W/A/S/D move · Q/E turn · R/F up/down · ↑/↓ gimbal tilt · Shift boost</div><div class="dm" style="margin-top:3px">Frame the person in Zone B, the deer at the north-west, or the gap in the east fence with the gimbal camera.</div><button id="bA">Analyze current frame (Enter)</button><button id="bR" style="display:none;margin-left:6px">Export recordings</button><img id="lt" alt="" style="display:none;width:100%;border-radius:4px"><div id="lr"></div><div class="dm" style="margin-top:6px;font-size:10.5px">The VLM is a real vision-language model called through this site’s server on the frame it is sent (a 3D render); the model name is shown in each result. If the server is unreachable, a clearly labelled replay of earlier real VLM outputs is used instead. The YOLO detector and real SMS or email are not run in this web demo.</div></div>
 <div id="pipw"><div class="l mono">Gimbal camera · simulated feed</div><div class="r mono">● REC</div><div id="bb"><span></span></div></div>
  <div id="cap" class="pn"></div>
  <div id="ctl"><div id="row"><button id="bP">‹ Prev</button><button id="bPl">Pause</button><button id="bN">Next ›</button><button id="bC">Camera: cinematic</button><button id="bX">YOLO vs VLM</button><button id="bL">Live operation</button><span id="chips" style="display:flex;gap:4px"></span></div><div id="prog"><i></i></div></div>
@@ -87,7 +87,7 @@ button.on{background:var(--ac);color:#04121c;border-color:var(--ac)}
 </div>
 <div id="intro" class="ov on" style="position:fixed"><div class="bx pn"><h1>AEROGUARD</h1>
  <p>An AI-assisted security drone patrols a warehouse perimeter at night, tells people from animals, checks configured access rules, spots fence damage, alerts a human operator and returns to its charging dock.</p>
- <p class="wn">University competition prototype. Everything here is simulated. In the auto-play scenes, detections, language-model text and notifications are scripted illustrations. In “Live operation” only the VLM analysis is a real model call (Claude); the drone and camera frames are a simulation, not results from tested hardware. The drone never carries weapons, confronts or pursues anyone.</p>
+ <p class="wn">University competition prototype. Everything here is simulated. In the auto-play scenes, detections, language-model text and notifications are scripted illustrations. In “Live operation” only the VLM analysis is a real model call (the model name is shown on each result); the drone and camera frames are a simulation, not results from tested hardware. The drone never carries weapons, confronts or pursues anyone.</p>
  <button id="go">Begin simulation</button></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="scn" viewBox="0 0 324 255"><rect width="324" height="255" fill="#c4c9cd"/><rect width="324" height="62" fill="#6f7f9a"/><rect x="115" y="8" width="96" height="54" fill="#34435a"/><rect y="58" width="324" height="7" fill="#e3e6e8"/><g stroke="#fff" stroke-width="4" stroke-dasharray="16 14"><line x1="25" y1="90" x2="25" y2="255"/><line x1="300" y1="90" x2="300" y2="255"/></g><ellipse cx="130" cy="184" rx="22" ry="6" fill="#9aa2ab"/><rect x="117" y="150" width="10" height="32" rx="3" fill="#222c3a"/><rect x="134" y="150" width="10" height="34" rx="3" fill="#222c3a"/><rect x="108" y="112" width="44" height="42" rx="12" fill="#2f4a6e"/><circle cx="130" cy="100" r="12" fill="#d2a07a"/><ellipse cx="216" cy="200" rx="20" ry="5" fill="#9aa2ab"/><rect x="200" y="162" width="32" height="38" rx="9" fill="#4a4f48"/><rect x="206" y="180" width="20" height="12" rx="3" fill="#8d9a7d"/><path d="M209 162v-6h14v6" fill="none" stroke="#3a3e38" stroke-width="4"/></symbol></defs></svg>
 <div id="xp" class="ov" style="position:fixed"><div class="bx wide pn"><h2>YOLO vs VLM: two models, two questions</h2>
@@ -374,15 +374,15 @@ async function getVLM(b,pc){const tag=tagOf(pc);
  try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:await blobB64(b)}),signal:ctl.signal});clearTimeout(to);
   if(r.status==429){const e=new Error('rate');e.code='rate_limited';throw e}
-  if(!r.ok)throw new Error('http '+r.status);
+  if(!r.ok){const tx3=await r.text().catch(()=>'');throw new Error('HTTP '+r.status+' '+tx3.slice(0,140))}
   const j=await r.json();if(!j||!j.result)throw new Error('bad response');
   srcLabel='LIVE · real VLM call · '+(j.model||'Claude');rec.push({tag,model:j.model,time:new Date().toISOString(),result:j.result});$('bR').style.display='inline-block';return j.result}
  catch(e){if(e.code=='rate_limited')throw e;
   const c=REC.frames.filter(f=>f.tag==tag);
   if(c.length){const f=c[Math.floor(Math.random()*c.length)];srcLabel='RECORDED REPLAY · real VLM output captured '+String(f.time||'').slice(0,10)+' ('+(f.model||'Claude')+'). The live server was unreachable, so this is not a new analysis of the current frame.';return f.result}
-  const er=new Error('no backend');er.code='no_backend';throw er}}
+  const er=new Error('no backend');er.code='no_backend';er.detail=String(e&&e.message||e);throw er}}
 async function analyze(){if(!live||busy)return;
- busy=true;$('bA').disabled=true;out([['dm','Capturing frame and sending it to Claude… (a permission prompt appears the first time)']]);
+ busy=true;$('bA').disabled=true;out([['dm','Capturing frame and sending it to the VLM…']]);
  const {b,pc}=await new Promise(r=>{shotReq=r});const th=$('lt');if(th.dataset.u)URL.revokeObjectURL(th.dataset.u);th.dataset.u=th.src=URL.createObjectURL(b);th.style.display='block';
  const t0=performance.now();
  try{const J=await getVLM(b,pc),ms=Math.round(performance.now()-t0),subs=Array.isArray(J.subjects)?J.subjects:[];
@@ -399,11 +399,11 @@ async function analyze(){if(!live||busy)return;
   if(fd){alert=true;rows.push(['bd','Rule R3: fence damage → suspected breach'])}
   rows.push(alert?['bd','→ Operator alert queued (no real SMS or email sent). The drone does not pursue']:['ok','→ No alert']);
   out(rows);const m=hum[0]||subs[0];if(m&&Array.isArray(m.box)&&m.box.length==4&&m.box.every(Number.isFinite))vb={box:m.box,label:'VLM estimate · '+m.type,col:m.type=='human'?'#ff6b6b':'#5be3a0',until:performance.now()+12000};
- }catch(e){const c=e&&e.code;out([['bd',c=='no_backend'?'The live VLM server is unreachable and no recorded results are loaded.':c=='rate_limited'?'Too many requests. Wait a moment and try again.':'VLM analysis failed'+(c?' ('+c+')':'')+'. Try again.']])}
+ }catch(e){const c=e&&e.code;out([['bd',c=='no_backend'?'The live VLM server is unreachable and no recorded results are loaded. Reason: '+e.detail+'. Check README step 1.':c=='rate_limited'?'Too many requests. Wait a moment and try again.':'VLM analysis failed'+(c?' ('+c+')':'')+'. Try again.']])}
  finally{busy=false;$('bA').disabled=false}}
 function toggleLive(){if(!started)return;live=!live;document.activeElement&&document.activeElement.blur();$('bL').classList.toggle('on',live);$('ai').style.display=live?'none':'';$('lv').style.display=live?'block':'none';
  if(live){liveWas=playing;play(false);L.p.copy(dpos);L.v.set(0,0,0);L.yaw=yaw;L.pitch=-.35;L.bat=100-.62*Math.min(t,101.5);vb=null;$('end').classList.remove('on');
-  $('cap').textContent='Live manual operation: fly the drone, frame a subject with the gimbal camera, then press Enter or the button to send the current frame to the real VLM.';$('disc').textContent='Live mode · VLM is a real Claude call, drone and video are simulated';snap=true}
+  $('cap').textContent='Live manual operation: fly the drone, frame a subject with the gimbal camera, then press Enter or the button to send the current frame to the real VLM.';$('disc').textContent='Live mode · VLM is a real model call, drone and video are simulated';snap=true}
  else{setScene(idx);$('disc').textContent=discTxt;vb=null;play(liveWas)}}
 $('bR').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({frames:rec},null,1)],{type:'application/json'}));a.download='recorded.json';a.click()};$('bL').onclick=toggleLive;$('bA').onclick=()=>{$('bA').blur();analyze()};
 addEventListener('keydown',e=>{if(!live)return;keys[e.code]=true;if(e.code=='Enter'){e.preventDefault();analyze()}if(e.code.startsWith('Arrow')||e.code=='Space')e.preventDefault()});
