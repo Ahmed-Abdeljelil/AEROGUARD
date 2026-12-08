@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AEROGUARD: Autonomous Security Drone Simulation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070b12;--pn:rgba(9,15,25,.74);--ln:rgba(150,195,255,.2);--tx:#e8f0fa;--dm:#8ea3bd;--ac:#55c4ff;--ok:#5be3a0;--wn:#ffc15a;--bd:#ff6b6b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:13px/1.5 'IBM Plex Sans','Noto Sans KR',system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:6px;backdrop-filter:blur(6px)}
+.mono{font-family:'IBM Plex Mono','Noto Sans KR',ui-monospace,monospace}
+#hud>*{position:fixed}
+#brand{left:14px;top:calc(env(safe-area-inset-top,0px) + 12px);padding:9px 13px}
+#brand b{font-size:15px;font-weight:600;letter-spacing:.02em}#brand span{color:var(--dm)}
+#sc{margin-top:6px;font-size:14px;font-weight:500}#sc small{color:var(--ac);font-weight:400;margin-right:6px}
+#disc{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);padding:4px 11px;font-size:11px;color:var(--wn);border-color:rgba(255,193,90,.4);white-space:nowrap}
+#tele{right:14px;top:calc(env(safe-area-inset-top,0px) + 12px);padding:9px 13px;display:grid;grid-template-columns:auto auto;gap:2px 16px;font-size:12px}
+#tele i{font-style:normal;color:var(--dm)}#tele b{font-weight:500;text-align:right}
+#pipw{right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:clamp(200px,27vw,350px);aspect-ratio:16/9;border:1px solid var(--ln);border-radius:4px;overflow:hidden;pointer-events:none}
+#pipw .l{position:absolute;left:7px;top:5px;font-size:10px;color:#fff;text-shadow:0 0 4px #000}
+#pipw .r{position:absolute;right:7px;top:5px;font-size:10px;color:#ff6b6b;text-shadow:0 0 4px #000}
+#pipw:before,#pipw:after{content:"";position:absolute;background:rgba(255,255,255,.35)}
+#pipw:before{left:50%;top:46%;width:1px;height:8%}#pipw:after{top:50%;left:46%;height:1px;width:8%}
+#bb{position:absolute;border:2px solid;display:none;box-sizing:border-box}
+#bb span{position:absolute;left:-2px;top:-19px;font:500 10px 'IBM Plex Mono','Noto Sans KR',monospace;color:#04070c;padding:1px 5px;white-space:nowrap}
+#ai{right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px + clamp(112px,15.2vw,197px) + 10px);width:clamp(200px,27vw,350px);padding:8px 10px;font-size:11.5px;max-height:34vh;overflow:hidden}
+#ai h4{margin:0 0 5px;font-size:12px;font-weight:500;color:var(--dm)}
+#ai div.e{margin:3px 0;line-height:1.35}#ai .t{display:inline-block;min-width:38px;font:500 10px 'IBM Plex Mono','Noto Sans KR',monospace;margin-right:5px}
+#lv{right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px + clamp(112px,15.2vw,197px) + 10px);width:clamp(220px,28vw,360px);padding:8px 10px;font-size:11.5px;max-height:52vh;overflow:auto}
+#lv h4{margin:0 0 4px;font-size:12px;font-weight:500;color:var(--ac)}#lv button{margin:6px 0;background:var(--ac);color:#04121c;border-color:var(--ac)}#lv button:disabled{opacity:.5}
+.ok{color:var(--ok)}.ac{color:var(--ac)}.wn{color:var(--wn)}.bd{color:var(--bd)}.dm{color:var(--dm)}
+#cap{left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);width:min(560px,calc(100vw - 28px - clamp(200px,27vw,350px) - 14px));padding:10px 14px;font-size:14px;line-height:1.5}
+#ctl{left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;gap:7px;width:min(560px,calc(100vw - 28px - clamp(200px,27vw,350px) - 14px))}
+#row{display:flex;gap:6px;flex-wrap:wrap}
+button{font:500 12px 'IBM Plex Sans','Noto Sans KR',sans-serif;color:var(--tx);background:var(--pn);border:1px solid var(--ln);border-radius:5px;padding:6px 10px;cursor:pointer;backdrop-filter:blur(6px)}
+button:hover{border-color:var(--ac)}button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.on{background:var(--ac);color:#04121c;border-color:var(--ac)}
+#prog{height:6px;background:rgba(255,255,255,.14);border-radius:3px;cursor:pointer;position:relative}
+#prog i{position:absolute;left:0;top:0;bottom:0;background:var(--ac);border-radius:3px;width:0}
+#prog u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--bg)}
+#card{left:50%;top:28%;transform:translateX(-50%);text-align:center;opacity:0;pointer-events:none;text-shadow:0 2px 18px #000}
+#card small{font-size:13px;color:var(--ac)}#card h2{margin:2px 0 0;font-size:clamp(24px,4.2vw,44px);font-weight:600;letter-spacing:-.01em}
+#card.on{animation:cd 3.2s ease-out}
+@keyframes cd{0%{opacity:0;transform:translate(-50%,8px)}15%,70%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+#alert{left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:min(380px,90vw);padding:13px 15px;opacity:0;transition:.4s;pointer-events:none;border-color:rgba(255,193,90,.55)}
+#alert.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#alert h3{margin:0 0 6px;font-size:14px;font-weight:600}#alert p{margin:4px 0;font-size:12.5px}
+#alert .ch span{display:inline-block;margin-right:10px;opacity:0}#alert.on .ch span{animation:tk .4s forwards}
+#alert.on .ch span:nth-child(1){animation-delay:1.2s}#alert.on .ch span:nth-child(2){animation-delay:2.4s}#alert.on .ch span:nth-child(3){animation-delay:3.6s}
+@keyframes tk{to{opacity:1}}
+.ov{inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,14,.78);backdrop-filter:blur(5px);z-index:5}
+.ov.on{display:flex}
+.ov .bx{max-width:560px;margin:16px;padding:22px 24px}
+.ov h1{margin:0 0 4px;font-size:30px;letter-spacing:-.01em}.ov h2{margin:0 0 8px;font-size:22px}
+.ov p{margin:8px 0;color:#c4d2e4}.ov .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:12.5px}
+.ov ul{margin:4px 0;padding-left:16px}
+.ov .wide{max-width:860px;max-height:92vh;overflow:auto;width:calc(100vw - 32px)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.cd{border:1px solid var(--ln);border-radius:8px;padding:12px 14px;background:rgba(255,255,255,.03)}
+.cd h3{margin:0 0 8px;font-size:16px;font-weight:600;text-align:center}.cd h3 span{display:block;font-size:12px;font-weight:400;color:var(--dm)}
+.cd svg{width:100%;height:auto;border-radius:4px;display:block}
+.cd h5{margin:10px 0 3px;font-size:13px;font-weight:600}.cd p{margin:2px 0;font-size:12.5px;color:#d3deec}
+.cd .ar{text-align:center;color:var(--dm);margin:4px 0 0}
+.sim{margin-top:12px;padding:10px 12px;border:1px solid rgba(85,196,255,.35);border-radius:8px;font-size:12.5px;color:#c4d2e4}
+@media(max-width:720px){.cmp{grid-template-columns:1fr}}
+.ov button{margin-top:10px;padding:9px 16px;font-size:14px;background:var(--ac);color:#04121c;border-color:var(--ac)}
+@media(max-width:720px){#tele,#ai,#disc{display:none}#pipw{top:calc(env(safe-area-inset-top,0px) + 62px);bottom:auto;width:44vw}
+#cap,#ctl{width:calc(100vw - 28px)}#cap{font-size:13px}.ov .cols{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#card.on{animation:none;opacity:1}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud">
+ <div id="brand" class="pn"><b>AEROGUARD</b> <span>autonomous perimeter patrol</span><div id="sc"></div></div>
+ <div id="disc" class="pn">Simulated demonstration · auto-play AI outputs are scripted</div>
+ <div id="tele" class="pn mono"><i>Time</i><b id="tk"></b><i>Altitude</i><b id="ta"></b><i>Speed</i><b id="ts"></b><i>Battery</i><b id="tb"></b><i>Mode</i><b id="tm"></b></div>
+ <div id="ai" class="pn"><h4>AI pipeline (simulated)</h4><div id="log"></div></div>
+ <div id="lv" class="pn" style="display:none"><h4>Live operation · real VLM analysis</h4><div class="dm">W/A/S/D move · Q/E turn · R/F up/down · ↑/↓ gimbal tilt · Shift boost</div><div class="dm" style="margin-top:3px">Frame the person in Zone B, the deer at the north-west, or the gap in the east fence with the gimbal camera.</div><button id="bA">Analyze current frame (Enter)</button><button id="bR" style="display:none;margin-left:6px">Export recordings</button><img id="lt" alt="" style="display:none;width:100%;border-radius:4px"><div id="lr"></div><div class="dm" style="margin-top:6px;font-size:10.5px">The VLM is Claude, called through this site’s server on the frame it is sent (a 3D render). If the server is unreachable, a clearly labelled replay of earlier real VLM outputs is used instead. The YOLO detector and real SMS or email are not run in this web demo.</div></div>
+<div id="pipw"><div class="l mono">Gimbal camera · simulated feed</div><div class="r mono">● REC</div><div id="bb"><span></span></div></div>
+ <div id="cap" class="pn"></div>
+ <div id="ctl"><div id="row"><button id="bP">‹ Prev</button><button id="bPl">Pause</button><button id="bN">Next ›</button><button id="bC">Camera: cinematic</button><button id="bX">YOLO vs VLM</button><button id="bL">Live operation</button><span id="chips" style="display:flex;gap:4px"></span></div><div id="prog"><i></i></div></div>
+ <div id="card"><small></small><h2></h2></div>
+ <div id="alert" class="pn"><h3 class="wn">Incident #015 · simulated notification</h3>
+  <p>Possible perimeter breach at the east fence, plus one unidentified person in Zone B after hours.</p>
+  <p class="dm">Package: 2 snapshots, fence section 5, timestamps, AI summary. The drone does not intervene; a human operator decides.</p>
+  <p class="ch ok mono"><span>✓ Console</span><span>✓ SMS</span><span>✓ Email</span></p></div>
+</div>
+<div id="intro" class="ov on" style="position:fixed"><div class="bx pn"><h1>AEROGUARD</h1>
+ <p>An AI-assisted security drone patrols a warehouse perimeter at night, tells people from animals, checks configured access rules, spots fence damage, alerts a human operator and returns to its charging dock.</p>
+ <p class="wn">University competition prototype. Everything here is simulated. In the auto-play scenes, detections, language-model text and notifications are scripted illustrations. In “Live operation” only the VLM analysis is a real model call (Claude); the drone and camera frames are a simulation, not results from tested hardware. The drone never carries weapons, confronts or pursues anyone.</p>
+ <button id="go">Begin simulation</button></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="scn" viewBox="0 0 324 255"><rect width="324" height="255" fill="#c4c9cd"/><rect width="324" height="62" fill="#6f7f9a"/><rect x="115" y="8" width="96" height="54" fill="#34435a"/><rect y="58" width="324" height="7" fill="#e3e6e8"/><g stroke="#fff" stroke-width="4" stroke-dasharray="16 14"><line x1="25" y1="90" x2="25" y2="255"/><line x1="300" y1="90" x2="300" y2="255"/></g><ellipse cx="130" cy="184" rx="22" ry="6" fill="#9aa2ab"/><rect x="117" y="150" width="10" height="32" rx="3" fill="#222c3a"/><rect x="134" y="150" width="10" height="34" rx="3" fill="#222c3a"/><rect x="108" y="112" width="44" height="42" rx="12" fill="#2f4a6e"/><circle cx="130" cy="100" r="12" fill="#d2a07a"/><ellipse cx="216" cy="200" rx="20" ry="5" fill="#9aa2ab"/><rect x="200" y="162" width="32" height="38" rx="9" fill="#4a4f48"/><rect x="206" y="180" width="20" height="12" rx="3" fill="#8d9a7d"/><path d="M209 162v-6h14v6" fill="none" stroke="#3a3e38" stroke-width="4"/></symbol></defs></svg>
+<div id="xp" class="ov" style="position:fixed"><div class="bx wide pn"><h2>YOLO vs VLM: two models, two questions</h2>
+<p style="margin:0">The drone uses both. The detector finds objects fast; the vision-language model explains the situation. (Illustration of the training idea.)</p>
+<div class="cmp">
+<div class="cd"><h3>YOLO training<span>Object detection</span></h3>
+<svg viewBox="0 0 324 255"><use href="#scn"/><rect x="90" y="84" width="74" height="102" fill="none" stroke="#16a34a" stroke-width="3"/><rect x="90" y="68" width="100" height="16" fill="#16a34a"/><text x="96" y="80" font-size="11" fill="#fff" font-family="sans-serif">Person 0.96</text><rect x="192" y="150" width="48" height="56" fill="none" stroke="#2f6bff" stroke-width="3"/><rect x="192" y="134" width="102" height="16" fill="#2f6bff"/><text x="198" y="146" font-size="11" fill="#fff" font-family="sans-serif">Backpack 0.92</text></svg>
+<h5>Training data</h5><p class="mono">Class 0: Person<br>Class 1: Backpack<br>Bounding box: (x, y, w, h)</p><p class="ar">↓</p>
+<h5>Training goal · 학습 목표</h5><p>Find each object’s type and position precisely.<br><span class="dm">객체의 종류와 위치를 정확하게 검출</span></p>
+<h5>What &amp; where?</h5><p>무엇이 어디에 있는가?</p></div>
+<div class="cd"><h3>VLM training<span>Scene understanding</span></h3>
+<svg viewBox="0 0 324 255"><use href="#scn"/></svg>
+<h5>Training data</h5><p class="mono"><b>Q:</b> Describe the scene.<br><b>A:</b> A person is standing near a backpack placed on the ground outside a building.</p><p class="ar">↓</p>
+<h5>Training goal · 학습 목표</h5><p>Understand relations, surroundings and the situation, and describe them.<br><span class="dm">객체 간 관계, 주변 환경 및 상황을 이해하고 설명</span></p>
+<h5>What is happening?</h5><p>어떤 상황이 관찰되는가?</p></div>
+</div>
+<div class="sim"><b class="ac">In this simulation:</b> log lines tagged <span class="wn mono">DET</span> come from the detector (what and where, with a confidence score). Lines tagged <span class="ac mono">VLM</span> come from the scene description. The <span class="wn mono">RULE</span> engine then combines both with zone, time and credential rules, for example in Scene 4: person 0.96 → “one adult in the loading yard, no visible badge” → unauthorized in Zone B.</div>
+<button id="xc">Continue simulation</button></div></div>
+<div id="end" class="ov"><div class="bx pn"><h2>Patrol complete</h2>
+ <div class="cols"><div><b class="ok">Shown in simulation</b><ul><li>Route patrol and docking sequence</li><li>Human vs animal classification flow</li><li>Rule check by zone, time and visible credential</li><li>Fence anomaly flagging and operator alert</li></ul></div>
+ <div><b class="wn">Not yet validated on hardware</b><ul><li>Real detection accuracy and VLM latency</li><li>Night-time camera performance</li><li>Precision landing and charging reliability</li><li>Regulatory and privacy approvals</li></ul></div></div>
+ <button id="rp">Replay</button></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const T=104,bounds=[0,12,26,40,60,76,86];
+const scenes=[
+['Dock wake-up and pre-flight','Pre-flight at the autonomous charging dock: battery, GNSS, motors and camera gimbal pass self-test. The patrol route and access rules load from the property configuration, then the drone takes off.'],
+['Perimeter patrol','The drone flies the predefined route at 14 m, comparing each camera frame with the stored map of the site. So far nothing differs from the baseline.'],
+['Animal detected','A moving object appears at the north-west fence. The detector proposes an animal and the vision-language model (VLM) describes the scene. Animals are only logged: no alert, no operator interruption.'],
+['Person in a restricted zone','A person is detected in Zone B after 22:00. The rule engine checks zone, schedule and any visible credential, with no face identification. No match, so an alert is queued. The drone holds a safe standoff and never pursues.'],
+['Fence damage inspection','Continuing the route, the model flags a deformed section of chain-link on the east fence and compares it with the baseline map. Evidence photos and position are stored for the operator.'],
+['Notification to the operator','An incident package is compiled and sent. The AI only reports what it saw; a human decides what happens next.'],
+['Return and charging','Battery reaches the return threshold. The drone flies back, aligns with the dock marker, lands and starts charging. The patrol log is saved.']];
+const EV=[
+[.5,'SYS','Boot, loading property config v1.3','dm'],[3,'CHK','Battery 100% · GNSS lock · IMU ok','ok'],[6,'CHK','Gimbal and camera self-test passed','ok'],[9,'NAV','Takeoff, climbing to 14 m','ac'],
+[13,'NAV','Route: perimeter loop A, 6 waypoints','ac'],[17,'CV','Frame scan 6 fps: no persons, no anomalies','dm'],[22,'CV','Static objects match map baseline','dm'],
+[28,'CV','Moving object near NW fence','dm'],[30,'DET','Four-legged animal · conf 0.93','wn'],[32,'VLM','“A deer standing on grass near the fence; no person visible.”','ac'],[34,'RULE','Class = animal → log only, no alert','wn'],[37,'LOG','Event #014 saved · severity none','ok'],
+[46,'CV','Motion in warehouse east yard','dm'],[50,'DET','Person · conf 0.96','wn'],[52,'VLM','“One adult walking in the loading yard, no visible badge or vest.”','ac'],[54,'RULE','Zone B restricted 22:00–05:00 · now 22:47','wn'],[56,'RULE','No credential match (no face ID used) → unauthorized','bd'],[58,'ACT','Alert queued · holding 9 m standoff, no pursuit','bd'],
+[64,'NAV','Inspection waypoint 5, east fence','ac'],[66,'DET','Anomaly: fence panel deformed · conf 0.88','wn'],[69,'VLM','“Chain-link bent outward, roughly 3 m opening at ground level.”','ac'],[72,'RULE','Baseline diff: +3.1 m gap → suspected breach','bd'],[75,'ACT','Evidence photo and position stored','ok'],
+[77,'NOTIF','Compiling incident package','ac'],[80,'NOTIF','Sent: console, SMS, email','ok'],[84,'LOG','Operator acknowledged (simulated)','ok'],
+[88,'NAV','Battery 38%, return-to-dock','ac'],[93,'NAV','Dock marker detected, aligning','ac'],[98,'NAV','Descending, landing at dock','ac'],[101.5,'CHG','Docked · charging started','ok']];
+
+/* ---------- renderer / scene ---------- */
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x0e1b30,.0058);
+const cam=new THREE.PerspectiveCamera(50,1,.3,700),pip=new THREE.PerspectiveCamera(55,16/9,.15,500);
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const M=(c,r=.9,m=0,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},o));
+const cv=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return c};
+const tx=(c,rx=1,ry=1)=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return t};
+const BG=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+function box(w,h,d,mat,x,y,z,par){const m=new THREE.Mesh(BG(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(par||scene).add(m);return m}
+function flat(w,d,x,z,mat,y=.02){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);return m}
+function label(txt,col,sw){const c=cv(512,96,(g,w,h)=>{g.fillStyle='rgba(8,14,24,.82)';g.fillRect(0,0,w,h);g.strokeStyle=col;g.lineWidth=4;g.strokeRect(2,2,w-4,h-4);g.fillStyle=col;g.font="500 40px 'Noto Sans KR',sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2+2)});
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx(c),fog:false}));s.scale.set(sw,sw*96/512,1);return s}
+const speck=(base,h,s,l,n)=>cv(256,256,(g,w,hh)=>{g.fillStyle=base;g.fillRect(0,0,w,hh);for(let i=0;i<n;i++){g.fillStyle=`hsl(${h+rnd()*20},${s*(.6+rnd()*.8)}%,${l*(.6+rnd()*.9)}%)`;g.fillRect(rnd()*w,rnd()*hh,2,2)}});
+const grassC=speck('#27381f',90,28,16,6000),aspC=speck('#2b2e34',215,6,19,5000);
+const aspM=(rx,ry)=>M(0xffffff,.95,0,{map:tx(aspC,rx,ry)});
+
+/* sky */
+const sky=new THREE.Mesh(new THREE.SphereGeometry(500,24,14),new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,depthWrite:false,map:tx(cv(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#02050e');gr.addColorStop(.42,'#0b1a38');gr.addColorStop(.5,'#2c4a74');gr.addColorStop(1,'#2c4a74');g.fillStyle=gr;g.fillRect(0,0,w,h)}))}));scene.add(sky);
+{const p=[];for(let i=0;i<700;i++){const a=rnd()*6.283,e=.08+rnd()*1.4;p.push(Math.cos(a)*Math.cos(e)*470,Math.sin(e)*470,Math.sin(a)*Math.cos(e)*470)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:1.4,sizeAttenuation:false,color:0xcfe0ff,fog:false})));
+ const mo=new THREE.Mesh(new THREE.SphereGeometry(14,16,12),new THREE.MeshBasicMaterial({color:0xeaf1ff,fog:false}));mo.position.set(-200,230,150);scene.add(mo)}
+
+/* lights */
+scene.add(new THREE.HemisphereLight(0x7f9fd0,0x1b2a1c,.75));
+const moon=new THREE.DirectionalLight(0xb4c8ff,.95);moon.position.set(-60,90,45);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);
+Object.assign(moon.shadow.camera,{left:-75,right:75,top:60,bottom:-60,near:10,far:260});moon.shadow.bias=-.0006;scene.add(moon);
+function flood(x,y,z,tx_,tz_,i=1.3){const s=new THREE.SpotLight(0xe2ecff,i,70,.8,.6,1);s.position.set(x,y,z);s.target.position.set(tx_,0,tz_);scene.add(s,s.target);
+ box(.7,.35,.5,M(0xffffff,.3,0,{emissive:0xdfe9ff,emissiveIntensity:1.6}),x,y,z)}
+
+/* ground, roads */
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,300),M(0xffffff,1,0,{map:tx(grassC,80,60)}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+flat(68,28,-4,12,aspM(14,6));flat(8,14,0,32,aspM(2,3),.025);flat(400,9,0,42,aspM(60,2),.03);
+for(let i=-24;i<=24;i++)flat(3,.25,i*8,42,M(0xe8e0b0),.04);
+
+/* warehouse */
+{const wall=tx(cv(256,256,(g,w,h)=>{g.fillStyle='#8f9aa6';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=16){g.fillStyle='rgba(0,0,0,.16)';g.fillRect(x,0,3,h)}g.fillStyle='rgba(255,255,255,.06)';g.fillRect(0,h*.78,w,4)}),10,2);
+ const W=new THREE.Group();scene.add(W);
+ box(34,9,14,M(0xffffff,.8,.1,{map:wall}),0,4.5,-8,W);box(34.6,.5,14.6,M(0x4a525d,.7),0,9.2,-8,W);
+ [[-9,1.6],[0,2],[10,1.4]].forEach(([x,s])=>box(s*2.4,1.4,s*2,M(0x6a727d,.6,.4),x,10.2,-9,W));
+ [-9,0,9].forEach(x=>{box(4.6,4.4,.2,M(0x3a4048,.6,.3),x,2.2,-.9,W);box(4.8,.35,.3,M(0xe0b000,.6),x,.2,-.7,W);box(4.6,.15,.1,M(0xffffff,.3,0,{emissive:0xffd9a0,emissiveIntensity:1.4}),x,4.8,-.8,W)});
+ for(let i=0;i<8;i++)box(2.4,.9,.1,M(0x111820,.2,.6,{emissive:0xffe2a8,emissiveIntensity:.55}),-14+i*4,7,-.95,W);
+ const o=box(10,5,8,M(0xa5adb7,.8),34,2.5,-24);box(10.4,.4,8.4,M(0x4a525d),34,5.2,-24);
+ for(let i=0;i<3;i++)box(1.6,1.1,.1,M(0x111820,.2,.6,{emissive:0xffe2a8,emissiveIntensity:.6}),30+i*4,3,-19.95);
+ [[38,1.3,-6,0x2e5f8a],[38,3.9,-6,0x9a3b30],[44,1.3,-12,0x3d7a55],[31,1.3,-5,0x7a6a30]].forEach(([x,y,z,c])=>box(6,2.6,2.4,M(c,.6,.3),x,y,z));
+ flood(-14,8,-1.2,-14,10);flood(14,8,-1.2,12,10);}
+flood(36,7,24,24,14,1.7);box(.3,7,.3,M(0x555a62),36,3.5,24);flood(-27,7,10,-32,17,1.4);box(.3,7,.3,M(0x555a62),-27,3.5,10);
+
+/* fence */
+const linkC=cv(32,32,g=>{g.strokeStyle='rgba(210,220,230,.9)';g.lineWidth=1.6;g.beginPath();g.moveTo(0,0);g.lineTo(32,32);g.moveTo(0,32);g.lineTo(32,0);g.stroke()});
+const postM=M(0x6b727b,.5,.7);
+function fence(a,b,f,ax){const L=Math.abs(b-a),m=new THREE.Mesh(new THREE.PlaneGeometry(L,2.4),M(0xc4ced8,.5,.6,{map:tx(linkC,L/.6,4),transparent:true,alphaTest:.3,side:THREE.DoubleSide}));
+ const c=(a+b)/2;m.position.set(ax=='x'?c:f,1.2,ax=='x'?f:c);if(ax=='z')m.rotation.y=Math.PI/2;scene.add(m);
+ box(ax=='x'?L:.07,.07,ax=='x'?.07:L,postM,ax=='x'?c:f,2.42,ax=='x'?f:c);
+ const n=Math.ceil(L/5);for(let i=0;i<=n;i++){const p=a+(b-a)*i/n;box(.14,2.6,.14,postM,ax=='x'?p:f,1.3,ax=='x'?f:p)}}
+fence(-45,45,-32,'x');fence(-45,-4,32,'x');fence(4,45,32,'x');fence(-4,4,32,'x');fence(-32,32,-45,'z');fence(-32,6.5,45,'z');fence(9.5,32,45,'z');
+[-4.4,4.4].forEach(x=>box(.5,3.4,.5,M(0x8a9098,.9),x,1.7,32));
+{const g=new THREE.PlaneGeometry(3.4,2.4);g.translate(0,1.2,0);const bp=new THREE.Mesh(g,M(0xc4ced8,.5,.6,{map:tx(linkC,6,4),transparent:true,alphaTest:.3,side:THREE.DoubleSide}));
+ bp.rotation.order='YXZ';bp.rotation.set(1.15,Math.PI/2,.12);bp.position.set(45,.05,8);scene.add(bp);
+ [[45.6,6.2,.5],[45.9,9.8,-.45]].forEach(([x,z,r])=>{const p=box(.14,2.6,.14,postM,x,1.1,z);p.rotation.x=r;});}
+
+/* trees */
+{const tr=M(0x3b2a1c,1),f1=M(0x1f3a22,1),f2=M(0x2a4a28,1),tg=new THREE.CylinderGeometry(.25,.4,3,6),cg=new THREE.ConeGeometry(2.4,6,8),ig=new THREE.IcosahedronGeometry(2.6,1);
+ function tree(x,z,s){const g=new THREE.Group(),k=rnd()<.5;const t=new THREE.Mesh(tg,tr);t.position.y=1.5;t.castShadow=true;g.add(t);
+  if(k){[0,2.4].forEach((y,i)=>{const c=new THREE.Mesh(cg,f1);c.position.y=5+y;c.scale.setScalar(1-i*.3);c.castShadow=true;g.add(c)})}else{const c=new THREE.Mesh(ig,f2);c.position.y=5;c.scale.set(1,.9,1);c.castShadow=true;g.add(c)}
+  g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;scene.add(g)}
+ for(let i=0;i<26;i++)tree(-70+i*5.6+rnd()*3,-40-rnd()*14,.9+rnd()*.7);
+ for(let i=0;i<10;i++){tree(-52-rnd()*14,-30+i*7,.9+rnd()*.6);tree(52+rnd()*14,-30+i*7,.9+rnd()*.6)}
+ for(let i=0;i<20;i++)tree(-80+i*8+rnd()*4,52+rnd()*10,1+rnd()*.7);
+ [[-40,-27],[-37,-29],[41,-28],[-41,24],[42,26]].forEach(p=>tree(p[0],p[1],.9))}
+for(let i=0;i<5;i++){const x=-60+i*30;box(.2,7,.2,M(0x555a62),x,3.5,37);box(1.6,.2,.4,M(0xffffff,.3,0,{emissive:0xffd9a0,emissiveIntensity:1.5}),x+.7,7,37)}
+
+/* charging dock */
+const PAD=new THREE.Vector3(-32,0,18);
+{const p=new THREE.Mesh(new THREE.CylinderGeometry(2.7,2.7,.2,40),M(0x7b8088,.95));p.position.set(-32,.1,18);p.receiveShadow=true;scene.add(p);
+ const r=new THREE.Mesh(new THREE.RingGeometry(2.1,2.3,48),new THREE.MeshBasicMaterial({color:0xffc400,side:2}));r.rotation.x=-Math.PI/2;r.position.set(-32,.21,18);scene.add(r);
+ const mk=cv(100,100,g=>{g.fillStyle='#000';g.fillRect(0,0,100,100);for(let i=1;i<6;i++)for(let j=1;j<6;j++){g.fillStyle=rnd()<.5?'#fff':'#000';g.fillRect(i*14+2,j*14+2,14,14)}});
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(1.4,1.4),new THREE.MeshBasicMaterial({map:tx(mk)}));m.rotation.x=-Math.PI/2;m.position.set(-32,.215,18);scene.add(m);
+ box(.9,1.9,1.4,M(0x2a3038,.5,.5),-35.7,.95,18);
+ var led=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshBasicMaterial({color:0xffc15a}));led.position.set(-35.2,1.6,18);scene.add(led);
+ var glow=new THREE.Mesh(new THREE.RingGeometry(2.75,3.1,48),new THREE.MeshBasicMaterial({color:0x5be3a0,transparent:true,opacity:0,side:2}));glow.rotation.x=-Math.PI/2;glow.position.set(-32,.22,18);scene.add(glow);
+ const l=label('Autonomous charging dock','#55c4ff',6);l.position.set(-32,3.6,21);scene.add(l)}
+
+/* zone B */
+{flat(14,12,24,14,M(0xff4040,1,0,{transparent:true,opacity:.14}),.05);
+ const pts=[[17,8],[31,8],[31,20],[17,20],[17,8]].map(p=>new THREE.Vector3(p[0],.07,p[1]));
+ const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0xff6b6b,dashSize:.8,gapSize:.5}));ln.computeLineDistances();scene.add(ln);
+ const l=label('Zone B · restricted 22:00–05:00','#ff8a8a',7);l.position.set(24,3.4,8);scene.add(l)}
+
+/* characters */
+function part(g,mat,x,y,z,p){const m=new THREE.Mesh(g,mat);m.position.set(x,y,z);m.castShadow=true;(p||this).add(m);return m}
+const person=(()=>{const g=new THREE.Group(),jk=M(0x77808c,.9),pt=M(0x1d2330,.9),sk=M(0xc79a7a,.8),a=(ge,mt,x,y,z,p)=>part.call(g,ge,mt,x,y,z,p);
+ a(BG(.46,.62,.26),jk,0,1.3,0);a(new THREE.SphereGeometry(.12,12,10),sk,0,1.76,0);
+ g.legs=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*.12,.92,0);g.add(p);a(BG(.16,.9,.18),pt,0,-.45,0,p);return p});
+ g.arms=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*.3,1.55,0);g.add(p);a(BG(.12,.58,.13),jk,0,-.28,0,p);return p});
+ g.visible=false;scene.add(g);return g})();
+const deer=(()=>{const g=new THREE.Group(),br=M(0x7a5a3c,.95),a=(ge,mt,x,y,z,p)=>part.call(g,ge,mt,x,y,z,p);
+ a(BG(.5,.7,1.4),br,0,1.05,0);a(BG(.14,.14,.3),M(0xd8cdb8),0,1.2,-.8);
+ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([x,z])=>a(BG(.1,.8,.1),br,x*.17,.4,z*.5));
+ g.neck=new THREE.Group();g.neck.position.set(0,1.25,.62);g.add(g.neck);a(BG(.2,.7,.2),br,0,.3,.08,g.neck);a(BG(.2,.22,.4),br,0,.62,.2,g.neck);
+ [-1,1].forEach(s=>a(BG(.03,.4,.03),M(0x4a3a28),s*.08,.9,.15,g.neck));g.scale.setScalar(1.15);scene.add(g);return g})();
+
+/* drone */
+const drone=new THREE.Group(),dm=M(0x20242b,.45,.6),dl=M(0x3b4350,.4,.6),rotors=[],discs=[];drone.rotation.order='YXZ';
+const dp_=(g,m,x,y,z,p,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry||0;o.castShadow=true;(p||drone).add(o);return o};
+dp_(BG(.4,.12,.5),dm,0,0,0);dp_(BG(.28,.07,.34),dl,0,.09,-.02);dp_(BG(.24,.05,.3),M(0xd9a21b,.6),0,-.085,-.02);
+dp_(BG(1.05,.04,.07),dm,0,.02,0,0,Math.PI/4);dp_(BG(1.05,.04,.07),dm,0,.02,0,0,-Math.PI/4);
+[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{const x=a*.37,z=b*.37;dp_(new THREE.CylinderGeometry(.06,.07,.09,12),dl,x,.06,z);
+ const r=new THREE.Group();r.position.set(x,.115,z);drone.add(r);rotors.push(r);dp_(BG(.56,.008,.04),dm,0,0,0,r);dp_(BG(.04,.008,.56),dm,0,0,0,r);
+ const dm2=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:2});discs.push(dm2);const d=new THREE.Mesh(new THREE.CircleGeometry(.29,24),dm2);d.rotation.x=-Math.PI/2;r.add(d);
+ const lc=b>0?(a>0?0x40ff90:0xffffff):0xff3030;const lm=new THREE.Mesh(new THREE.SphereGeometry(.03,8,8),new THREE.MeshBasicMaterial({color:lc}));lm.position.set(x,.0,z);drone.add(lm)});
+[-1,1].forEach(s=>{dp_(BG(.03,.03,.62),dm,s*.2,-.2,0);dp_(BG(.03,.2,.03),dm,s*.2,-.1,.2);dp_(BG(.03,.2,.03),dm,s*.2,-.1,-.2)});
+dp_(new THREE.CylinderGeometry(.03,.03,.07,8),dm,0,-.1,.2);
+const gimbal=new THREE.Group();gimbal.position.set(0,-.17,.2);drone.add(gimbal);
+dp_(new THREE.SphereGeometry(.085,16,12),M(0x0e1014,.3,.7),0,0,0,gimbal);
+dp_(new THREE.CylinderGeometry(.045,.05,.07,16).rotateX(Math.PI/2),dm,0,0,.08,gimbal);
+dp_(new THREE.SphereGeometry(.035,12,8),M(0x0a2a55,.1,.9,{emissive:0x0a3a88,emissiveIntensity:.9}),0,0,.115,gimbal).scale.z=.5;
+const strobe=new THREE.Mesh(new THREE.SphereGeometry(.03,8,8),new THREE.MeshBasicMaterial({color:0xffffff}));strobe.position.set(0,.14,-.1);drone.add(strobe);
+const dlight=new THREE.PointLight(0x9fd0ff,.5,16);dlight.position.set(0,-.3,0);drone.add(dlight);
+drone.scale.setScalar(2.2);scene.add(drone);
+
+/* markers: rings and beam */
+const ringM=()=>new THREE.Mesh(new THREE.RingGeometry(1.2,1.4,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({transparent:true,opacity:.9,side:2,depthWrite:false}));
+const rings={deer:ringM(),person:ringM(),gap:ringM()};rings.gap.scale.setScalar(2.2);rings.gap.position.set(45,.1,8);Object.values(rings).forEach(r=>{r.visible=false;scene.add(r)});
+const beamG=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),beam=new THREE.Line(beamG,new THREE.LineBasicMaterial({transparent:true,opacity:.55}));beam.frustumCulled=false;beam.visible=false;scene.add(beam);
+
+/* ---------- flight path ---------- */
+const K=[[0,-32,.66,18],[5,-32,.66,18],[9,-32,7,18],[12,-32,14,18],[16,-39,14,8],[21,-39,14,-14],[26,-30,14,-27],[30,-25,10,-21],[38,-25,10,-21],[42,-10,14,-27],[46,18,14,-27],[50,37,13,-14],[56,30,9,8],[60,30,9,8],[64,36,10,10],[67,38,6,8],[76,38,6,8],[80,36,16,8],[86,36,16,8],[92,6,18,26],[97,-30,14,20],[101,-32,.66,18],[104,-32,.66,18]];
+const eq=(a,b)=>a&&b&&a[1]==b[1]&&a[2]==b[2]&&a[3]==b[3];
+function tn(i,c){const p=K[i-1],n=K[i+1],q=K[i];if(!p||!n||eq(p,q)||eq(n,q))return 0;return(n[c]-p[c])/(n[0]-p[0])}
+function posAt(tt,o){tt=clamp(tt,0,T);let i=0;while(i<K.length-2&&tt>K[i+1][0])i++;const a=K[i],b=K[i+1],h=b[0]-a[0],u=(tt-a[0])/h,u2=u*u,u3=u2*u;
+ const h00=2*u3-3*u2+1,h10=u3-2*u2+u,h01=-2*u3+3*u2,h11=u3-u2;
+ for(let c=1;c<4;c++)o.setComponent(c-1,h00*a[c]+h10*h*tn(i,c)+h01*b[c]+h11*h*tn(i+1,c));o.y=Math.max(.66,o.y);return o}
+
+/* ---------- state ---------- */
+let t=0,playing=false,idx=-1,camMode=0,snap=true,last=performance.now(),yaw=Math.PI,logSig='';
+const dpos=new THREE.Vector3(),dq=new THREE.Vector3(),sv=new THREE.Vector3(),gt=new THREE.Vector3(),goalV=new THREE.Vector3(),camG=new THREE.Vector3(),lookG=new THREE.Vector3(),look=new THREE.Vector3(),tmp=new THREE.Vector3(),gp=new THREE.Vector3(),gq=new THREE.Quaternion();
+const gapBox=new THREE.Box3(new THREE.Vector3(43,0,5.5),new THREE.Vector3(47.5,2.6,10.5)),bb=new THREE.Box3();
+const dets=[{a:29,b:38,k:'deer',col:()=>'#5be3a0',lab:()=>'Animal · 0.93'},{a:50,b:60.5,k:'person',col:()=>t<56?'#ffc15a':'#ff6b6b',lab:()=>t<56?'Human · 0.96 · rule check':'Human · 0.96 · unauthorized'},{a:66,b:76,k:'gap',col:()=>'#ffc15a',lab:()=>'Fence damage · 0.88'}];
+const wrap=a=>((a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
+const sm=x=>x*x*(3-2*x);
+
+function aim(out){if(t>28&&t<39){out.copy(deer.position);out.y+=.8;return 1}if(t>47&&t<61){out.copy(person.position);out.y+=1;return 1}if(t>63&&t<77){out.set(45,.9,8);return 1}
+ let l=Math.hypot(sv.x,sv.z),dx=sv.x/(l||1),dz=sv.z/(l||1);if(l<.3){dx=Math.sin(yaw);dz=Math.cos(yaw)}out.set(dpos.x+dx*22,0,dpos.z+dz*22);return 0}
+
+function camGoal(i){const m=live&&camMode==0?1:camMode;
+ if(m==1){camG.set(dpos.x-Math.sin(yaw)*10+Math.cos(yaw)*4,dpos.y+3,dpos.z-Math.cos(yaw)*10-Math.sin(yaw)*4);lookG.copy(dpos);return}
+ if(m==2){camG.set(dpos.x,dpos.y+75,dpos.z+30);lookG.copy(dpos);return}
+ const d=Math.sin(t*.15)*1.5;lookG.copy(dpos);
+ if(i==0){camG.set(-18,2.8+d*.3,30);lookG.y+=1.5}
+ else if(i==1)camG.set(dpos.x+11,dpos.y+4,dpos.z+15);
+ else if(i==2){camG.set(-8+d,3.5,-12);lookG.add(deer.position).multiplyScalar(.5)}
+ else if(i==3){camG.set(13+d,3,24);lookG.add(person.position).multiplyScalar(.5)}
+ else if(i==4){camG.set(27,3.5+d*.3,17);lookG.set(41,3,8)}
+ else if(i==5)camG.set(dpos.x-9,dpos.y+3,dpos.z+11);
+ else if(t<95)camG.set(dpos.x+12,dpos.y+5,dpos.z+16);else{camG.set(-20,2.6,29);lookG.y+=1}}
+
+function update(dt){
+ const i=(()=>{for(let k=6;k>=0;k--)if(t>=bounds[k])return k})();if(i!=idx){idx=i;setScene(i)}
+ posAt(t,dpos);posAt(t+.15,dq);dq.sub(dpos).divideScalar(.15);sv.lerp(dq,snap?1:1-Math.exp(-dt*4));if(live){stepLive(dt);dpos.copy(L.p);sv.copy(L.v)}
+ const tgt=live?liveAim(goalV):aim(goalV);gt.lerp(goalV,snap?1:1-Math.exp(-dt*(live?9:2.6)));
+ const yT=tgt?Math.atan2(goalV.x-dpos.x,goalV.z-dpos.z):(Math.hypot(sv.x,sv.z)>.4?Math.atan2(sv.x,sv.z):yaw);yaw+=wrap(yT-yaw)*(snap?1:1-Math.exp(-dt*1.8));
+ if(live)yaw=L.yaw;const f=sv.x*Math.sin(yaw)+sv.z*Math.cos(yaw),s=sv.x*Math.cos(yaw)-sv.z*Math.sin(yaw);
+ drone.position.copy(dpos);if(dpos.y>2)drone.position.y+=Math.sin(t*2.6)*.05;drone.rotation.set(clamp(f*.035,-.3,.3),yaw,clamp(-s*.035,-.3,.3));
+ const spin=live?1:t<3.5?0:t<5?(t-3.5)/1.5:t>101?clamp(1-(t-101)/2.5,0,1):1;
+ rotors.forEach((r,k)=>r.rotation.y+=dt*48*spin*(k%2?1:-1));discs.forEach(d=>d.opacity=.13*spin);
+ strobe.visible=(t*1.3)%1<.12;drone.updateMatrixWorld(true);gimbal.lookAt(gt);
+ /* characters */
+ const u=live?1:sm(clamp((t-44)/12,0,1));person.visible=live||t>=40;person.position.set(28-4*u,0,25-11*u);person.rotation.y=Math.atan2(-4,-11);
+ const mv=u>0&&u<1?Math.sin(t*5.5)*.55:0;person.legs[0].rotation.x=mv;person.legs[1].rotation.x=-mv;person.arms[0].rotation.x=-mv*.8;person.arms[1].rotation.x=mv*.8;
+ const d=live?1:sm(clamp((t-26)/12,0,1));deer.position.set(-18-4*d,0,-24-2*d);deer.rotation.y=Math.atan2(-4,-2);deer.neck.rotation.x=.45*(1+Math.sin(t*.7));
+ /* detections */
+ const bbx=$('bb');let act=null;dets.forEach(D=>{const on=!live&&t>=D.a&&t<=D.b,r=rings[D.k];r.visible=on;if(on){act=D;r.material.color.set(D.col());r.position.x=D.k=='deer'?deer.position.x:D.k=='person'?person.position.x:45;r.position.z=D.k=='deer'?deer.position.z:D.k=='person'?person.position.z:8;r.position.y=.1;r.scale.setScalar((D.k=='gap'?2.2:1)*(1+.08*Math.sin(t*6)))}});
+ beam.visible=!!act;
+ gimbal.getWorldPosition(gp);gimbal.getWorldQuaternion(gq);pip.position.copy(gp).addScaledVector(tmp.set(0,0,1).applyQuaternion(gq),.36);pip.quaternion.copy(gq);pip.rotateY(Math.PI);pip.updateMatrixWorld(true);
+ if(act){const pos=beamG.attributes.position;pos.setXYZ(0,gp.x,gp.y,gp.z);const tp=act.k=='deer'?deer.position:act.k=='person'?person.position:goalV;pos.setXYZ(1,tp.x,tp.y+.8,tp.z);pos.needsUpdate=true;beam.material.color.set(act.col());
+  if(act.k=='deer')bb.setFromObject(deer);else if(act.k=='person')bb.setFromObject(person);else bb.copy(gapBox);
+  let x0=9,y0=9,x1=-9,y1=-9,ok=true;for(let c=0;c<8;c++){tmp.set(c&1?bb.max.x:bb.min.x,c&2?bb.max.y:bb.min.y,c&4?bb.max.z:bb.min.z);if(tmp.clone().applyMatrix4(pip.matrixWorldInverse).z>-.1)ok=false;tmp.project(pip);x0=Math.min(x0,tmp.x);x1=Math.max(x1,tmp.x);y0=Math.min(y0,tmp.y);y1=Math.max(y1,tmp.y)}
+  if(ok){const c=act.col();bbx.style.display='block';bbx.style.borderColor=c;bbx.style.left=(x0+1)*50+'%';bbx.style.top=(1-y1)*50+'%';bbx.style.width=(x1-x0)*50+'%';bbx.style.height=(y1-y0)*50+'%';const sp=bbx.firstChild;sp.style.background=c;sp.textContent=act.lab()}else bbx.style.display='none'}else showVlmBox();
+ /* dock */
+ const ch=t>101.5;led.material.color.set(ch?0x5be3a0:0xffc15a);glow.material.opacity=ch?.35+.25*Math.sin(t*5):0;
+ /* camera */
+ camGoal(idx);const kc=snap?1:1-Math.exp(-dt*1.6);cam.position.lerp(camG,kc);look.lerp(lookG,snap?1:1-Math.exp(-dt*3));cam.lookAt(look);snap=false;
+ hudUpdate();}
+
+function setScene(i){$('sc').innerHTML=`<small class="mono">Scene ${i+1} of 7</small>${scenes[i][0]}`;$('cap').textContent=scenes[i][1];
+ const c=$('card');c.querySelector('small').textContent='Scene '+(i+1);c.querySelector('h2').textContent=scenes[i][0];c.classList.remove('on');void c.offsetWidth;c.classList.add('on');
+ [...$('chips').children].forEach((b,k)=>b.classList.toggle('on',k==i))}
+function hudUpdate(){
+ const s=Math.floor(40+t),hh=22+Math.floor((46*60+s)/3600)-0,mm=Math.floor(((46*60+s)%3600)/60),ss=(46*60+s)%60;
+ $('tk').textContent=`22:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
+ $('ta').textContent=Math.max(0,dpos.y-.66).toFixed(1)+' m';$('ts').textContent=sv.length().toFixed(1)+' m/s';
+ const bat=live?L.bat:t>101.5?38+(t-101.5)*4:100-.62*Math.min(t,101.5);$('tb').textContent=Math.round(bat)+'%'+(t>101.5?' ⚡':'');
+ $('tm').textContent=live?'Live manual':t>101.5?'Charging':['Pre-flight','Patrol','Observe','Hold standoff','Inspect','Report','Return'][idx];
+ const ev=EV.filter(e=>e[0]<=t&&e[0]>=bounds[idx]).slice(-7),sig=idx+':'+ev.length;
+ if(sig!=logSig){logSig=sig;$('log').innerHTML=ev.map(e=>`<div class="e"><span class="t ${e[3]}">${e[1]}</span>${e[2]}</div>`).join('')}
+ $('alert').classList.toggle('on',!live&&t>=77.5&&t<86.5);
+ $('prog').firstChild.style.width=t/T*100+'%';
+ if(t>=T&&!playing&&!live)$('end').classList.add('on')}
+
+function render(){const w=innerWidth,h=innerHeight;renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);renderer.render(scene,cam);
+ const r=$('pipw').getBoundingClientRect();renderer.setScissorTest(true);renderer.setViewport(r.left,h-r.bottom,r.width,r.height);renderer.setScissor(r.left,h-r.bottom,r.width,r.height);renderer.render(scene,pip);if(shotReq){const rq=shotReq;shotReq=null;const pr=renderer.getPixelRatio(),c=document.createElement('canvas');c.width=768;c.height=432;c.getContext('2d').drawImage(renderer.domElement,r.left*pr,r.top*pr,r.width*pr,r.height*pr,0,0,768,432);const pc=pip.clone();pc.updateMatrixWorld(true);c.toBlob(b=>rq({b,pc}),'image/jpeg',.88)}renderer.setScissorTest(false)}
+function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(playing){t+=dt;if(t>=T){t=T;playing=false;$('bPl').textContent='Play'}if(!xShown&&t>=26.5&&t<30){xShown=true;openX()}}update(dt);render()}
+function seek(v){t=clamp(v,0,T);snap=true;if(t<26)xShown=false;$('end').classList.remove('on');if(t<T&&!playing&&started){}}
+let started=false;
+function play(p){playing=p;$('bPl').textContent=p?'Pause':'Play'}
+for(let k=0;k<7;k++){const b=document.createElement('button');b.textContent=k+1;b.title=scenes[k][0];b.onclick=()=>seek(bounds[k]);$('chips').appendChild(b)}
+for(let k=1;k<7;k++){const u=document.createElement('u');u.style.left=bounds[k]/T*100+'%';$('prog').appendChild(u)}
+$('go').onclick=()=>{$('intro').classList.remove('on');started=true;play(true)};
+$('rp').onclick=()=>{seek(0);play(true)};
+$('bPl').onclick=()=>{if(t>=T)seek(0);play(!playing)};
+$('bN').onclick=()=>seek(idx<6?bounds[idx+1]:T);$('bP').onclick=()=>seek(t-bounds[idx]>3?bounds[idx]:bounds[Math.max(0,idx-1)]);
+$('bC').onclick=()=>{camMode=(camMode+1)%3;$('bC').textContent='Camera: '+['cinematic','chase','overhead'][camMode];snap=true};
+$('prog').onclick=e=>{const r=$('prog').getBoundingClientRect();seek((e.clientX-r.left)/r.width*T)};
+addEventListener('keydown',e=>{if(e.code=='Space'&&started&&!live){e.preventDefault();$('bPl').click()}});
+const L={p:new THREE.Vector3(),v:new THREE.Vector3(),yaw:0,pitch:-.35,bat:100},keys={},discTxt=$('disc').textContent;
+let live=false,liveWas=false,busy=false,vb=null,shotReq=null;
+function stepLive(dt){const k=c=>keys[c]?1:0,f=k('KeyW')-k('KeyS'),sd=k('KeyD')-k('KeyA'),u=k('KeyR')-k('KeyF'),yw=k('KeyQ')-k('KeyE')+k('ArrowLeft')-k('ArrowRight'),gp2=k('ArrowDown')-k('ArrowUp');
+ L.yaw+=yw*1.2*dt;L.pitch=clamp(L.pitch+gp2*.8*dt,-1.3,.3);const sp=(k('ShiftLeft')||k('ShiftRight'))?16:8,sn=Math.sin(L.yaw),cs=Math.cos(L.yaw);
+ tmp.set((sn*f-cs*sd)*sp,u*5,(cs*f+sn*sd)*sp);L.v.lerp(tmp,1-Math.exp(-dt*1.8));const pv=L.p.clone();L.p.addScaledVector(L.v,dt);
+ if(Math.abs(L.p.x)<17.5&&L.p.z>-15.5&&L.p.z<-.5&&L.p.y<10&&!(pv.y>=10)){L.p.copy(pv);L.v.set(0,0,0)}
+ L.p.x=clamp(L.p.x,-120,120);L.p.z=clamp(L.p.z,-90,90);if(L.p.y<.66){L.p.y=.66;L.v.y=Math.max(0,L.v.y)}if(L.p.y>60){L.p.y=60;L.v.y=Math.min(0,L.v.y)}
+ L.bat=Math.max(0,L.bat-dt*(.04+.015*L.v.length()))}
+function liveAim(o){const cp=Math.cos(L.pitch);o.set(dpos.x+Math.sin(L.yaw)*cp*40,dpos.y+Math.sin(L.pitch)*40,dpos.z+Math.cos(L.yaw)*cp*40);return 1}
+function showVlmBox(){const b=$('bb');if(live&&vb&&performance.now()<vb.until){const x=vb.box.map(v=>clamp(v,0,1));b.style.display='block';b.style.borderColor=vb.col;b.style.left=x[0]*100+'%';b.style.top=x[1]*100+'%';b.style.width=(x[2]-x[0])*100+'%';b.style.height=(x[3]-x[1])*100+'%';b.firstChild.style.background=vb.col;b.firstChild.textContent=vb.label}else b.style.display='none'}
+function out(rows){const e=$('lr');e.textContent='';rows.forEach(([c,tx2])=>{const d=document.createElement('div');d.className=c;d.style.margin='3px 0';d.textContent=tx2;e.appendChild(d)})}
+function groundPt(box,pc){let cx=.5,cy=.5;if(Array.isArray(box)&&box.length==4&&box.every(Number.isFinite)){cx=(box[0]+box[2])/2;cy=box[3]}
+ const v=new THREE.Vector3(cx*2-1,1-cy*2,.5).unproject(pc),o=new THREE.Vector3().setFromMatrixPosition(pc.matrixWorld),d=v.sub(o).normalize();if(d.y>=-1e-3)return null;return o.addScaledVector(d,-o.y/d.y)}
+const API=window.AEROGUARD_API||'/api/vlm';let REC={frames:[]},rec=[],srcLabel='';
+fetch('recorded.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.frames))REC=j}).catch(()=>{});
+function tagOf(pc){const g=groundPt(null,pc);if(!g)return'none';let best='none',bd=16;[['deer',deer.position],['person',person.position],['gap',{x:45,z:8}]].forEach(([k,q])=>{const d=Math.hypot(g.x-q.x,g.z-q.z);if(d<bd){bd=d;best=k}});return best}
+function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)})}
+async function getVLM(b,pc){const tag=tagOf(pc);
+ try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:await blobB64(b)}),signal:ctl.signal});clearTimeout(to);
+  if(r.status==429){const e=new Error('rate');e.code='rate_limited';throw e}
+  if(!r.ok)throw new Error('http '+r.status);
+  const j=await r.json();if(!j||!j.result)throw new Error('bad response');
+  srcLabel='LIVE · real VLM call · '+(j.model||'Claude');rec.push({tag,model:j.model,time:new Date().toISOString(),result:j.result});$('bR').style.display='inline-block';return j.result}
+ catch(e){if(e.code=='rate_limited')throw e;
+  const c=REC.frames.filter(f=>f.tag==tag);
+  if(c.length){const f=c[Math.floor(Math.random()*c.length)];srcLabel='RECORDED REPLAY · real VLM output captured '+String(f.time||'').slice(0,10)+' ('+(f.model||'Claude')+'). The live server was unreachable, so this is not a new analysis of the current frame.';return f.result}
+  const er=new Error('no backend');er.code='no_backend';throw er}}
+async function analyze(){if(!live||busy)return;
+ busy=true;$('bA').disabled=true;out([['dm','Capturing frame and sending it to Claude… (a permission prompt appears the first time)']]);
+ const {b,pc}=await new Promise(r=>{shotReq=r});const th=$('lt');if(th.dataset.u)URL.revokeObjectURL(th.dataset.u);th.dataset.u=th.src=URL.createObjectURL(b);th.style.display='block';
+ const t0=performance.now();
+ try{const J=await getVLM(b,pc),ms=Math.round(performance.now()-t0),subs=Array.isArray(J.subjects)?J.subjects:[];
+  const rows=[['dm',srcLabel],['ac','VLM summary: '+String(J.summary||'')]];
+  subs.forEach(x=>rows.push(['wn','• '+String(x.type)+(x.detail?' · '+x.detail:'')+(typeof x.conf=='number'?' · self-estimated '+x.conf.toFixed(2):'')]));
+  if(!subs.length)rows.push(['dm','• No subjects detected']);
+  const fd=J.fence_damage&&J.fence_damage.present;
+  rows.push(['dm','Credential: '+(J.credential_visible===true?'visible':J.credential_visible===false?'not visible':'unknown')+' · Fence: '+(fd?'possible damage: '+(J.fence_damage.detail||''):'no anomaly')+' · latency '+ms+' ms']);
+  let alert=false;const hum=subs.filter(x=>x.type=='human'),ani=subs.filter(x=>x.type=='animal');
+  if(ani.length)rows.push(['wn','Rule R1: animal → log only, no alert']);
+  hum.forEach(h=>{const g=groundPt(h.box,pc),inB=g&&g.x>=17&&g.x<=31&&g.z>=8&&g.z<=20;
+   if(inB&&J.credential_visible!==true){alert=true;rows.push(['bd','Rule R2: person in Zone B after 22:00, no visible credential → unauthorized'])}
+   else if(inB)rows.push(['ok','Rule R2: person in Zone B, credential visible → allowed']);else rows.push(['wn','Rule R2: person detected outside Zone B (computed from view position) → log and observe'])});
+  if(fd){alert=true;rows.push(['bd','Rule R3: fence damage → suspected breach'])}
+  rows.push(alert?['bd','→ Operator alert queued (no real SMS or email sent). The drone does not pursue']:['ok','→ No alert']);
+  out(rows);const m=hum[0]||subs[0];if(m&&Array.isArray(m.box)&&m.box.length==4&&m.box.every(Number.isFinite))vb={box:m.box,label:'VLM estimate · '+m.type,col:m.type=='human'?'#ff6b6b':'#5be3a0',until:performance.now()+12000};
+ }catch(e){const c=e&&e.code;out([['bd',c=='no_backend'?'The live VLM server is unreachable and no recorded results are loaded.':c=='rate_limited'?'Too many requests. Wait a moment and try again.':'VLM analysis failed'+(c?' ('+c+')':'')+'. Try again.']])}
+ finally{busy=false;$('bA').disabled=false}}
+function toggleLive(){if(!started)return;live=!live;document.activeElement&&document.activeElement.blur();$('bL').classList.toggle('on',live);$('ai').style.display=live?'none':'';$('lv').style.display=live?'block':'none';
+ if(live){liveWas=playing;play(false);L.p.copy(dpos);L.v.set(0,0,0);L.yaw=yaw;L.pitch=-.35;L.bat=100-.62*Math.min(t,101.5);vb=null;$('end').classList.remove('on');
+  $('cap').textContent='Live manual operation: fly the drone, frame a subject with the gimbal camera, then press Enter or the button to send the current frame to the real VLM.';$('disc').textContent='Live mode · VLM is a real Claude call, drone and video are simulated';snap=true}
+ else{setScene(idx);$('disc').textContent=discTxt;vb=null;play(liveWas)}}
+$('bR').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({frames:rec},null,1)],{type:'application/json'}));a.download='recorded.json';a.click()};$('bL').onclick=toggleLive;$('bA').onclick=()=>{$('bA').blur();analyze()};
+addEventListener('keydown',e=>{if(!live)return;keys[e.code]=true;if(e.code=='Enter'){e.preventDefault();analyze()}if(e.code.startsWith('Arrow')||e.code=='Space')e.preventDefault()});
+addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+let xShown=false,xWas=false;
+function openX(){xWas=playing;play(false);$('xp').classList.add('on')}
+function closeX(){$('xp').classList.remove('on');if(xWas&&t<T)play(true)}
+$('bX').onclick=()=>{if(started)openX()};$('xc').onclick=closeX;
+addEventListener('keydown',e=>{if(e.code=='Escape'&&$('xp').classList.contains('on'))closeX()});
+posAt(0,dpos);cam.position.set(-18,2.8,30);requestAnimationFrame(frame);
+</script></body></html>
